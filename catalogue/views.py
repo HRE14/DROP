@@ -40,11 +40,11 @@ def home(request):
     """Time is the page: upcoming releases hang above NOW, past drops settle below."""
     from market.models import Listing
 
-    from .timeline import sky, strata
+    from .timeline import scale, sky, strata
 
     now = timezone.now()
     releases = _releases()
-    upcoming = list(releases.filter(release_at__gt=now).order_by("release_at")[:9])
+    upcoming = list(releases.filter(release_at__gt=now).order_by("release_at")[:8])
     past = list(releases.filter(release_at__lte=now).order_by("-release_at"))
     cheapest = {}
     for listing in (Listing.objects.public().filter(state="available", release__in=past).order_by("asking_price")):
@@ -52,6 +52,7 @@ def home(request):
     return render(request, "catalogue/home.html", {
         "now": now,
         "hangers": sky(upcoming, now),
+        "ticks": scale(),
         "layers": strata(past, cheapest),
         "stats": record_stats(),
         "market_count": Listing.objects.public().filter(state="available").count(),

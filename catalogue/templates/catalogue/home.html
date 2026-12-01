@@ -6,36 +6,43 @@
 
 {# ── THE SKY: upcoming releases hang by time ─────────────────────────────── #}
 <section class="sky" data-sky aria-labelledby="sky-title">
-  <p class="sky__ghost" aria-hidden="true">DROP</p>
   <div class="sky__key">
-    <h1 class="sky__title" id="sky-title">DROP</h1>
-    <p>New art releases, chosen by hand and hung by time. <em>The lower it hangs, the sooner it drops.</em></p>
+    <p class="sky__eyebrow">The rail</p>
+    <h1 class="sky__title" id="sky-title">New releases, hung by time</h1>
+    <p class="sky__lede">Chosen by hand. The lower a work hangs, the sooner it drops.</p>
   </div>
 
-  <ol class="sky__hang" aria-label="Coming up, soonest first">
-    {% for h in hangers %}{% with r=h.release %}
-    <li class="hanger{% if not h.xm %} hanger--far{% endif %}" data-at="{{ r.release_at|date:'c' }}"
-        style="--x:{{ h.x }}%;--xm:{{ h.xm|default:h.x }}%;--drop:{{ h.drop }};--s:{{ h.scale }};--sway:{{ h.sway }}s;--n:{{ forloop.counter0 }}">
-      <a class="hanger__art" href="{{ r.get_absolute_url }}">
-        {% if h.image %}<img src="{{ h.image.image.url }}" alt="{{ h.image.alt_text }}" {% if h.image.width %}width="{{ h.image.width }}" height="{{ h.image.height }}"{% endif %} decoding="async" style="view-transition-name: art-{{ r.pk }}">{% endif %}
-        <span class="hanger__label">
-          <span class="hanger__when" data-until>{{ r.release_at|until }}</span>
-          <strong>{{ r.title }}</strong>
-          <span>{{ r.artist.name }}{% if r.edition_size %} · ed. {{ r.edition_size }}{% endif %}</span>
-          <span class="sr-only">Goes live {% when r.release_at 'full' %}. {{ r|money }}.</span>
-        </span>
-      </a>
-    </li>
-    {% endwith %}{% endfor %}
-  </ol>
+  <div class="sky__wall">
+    <ol class="sky__scale" aria-hidden="true">
+      {% for t in ticks %}<li style="--drop:{{ t.drop }}"><span>{{ t.label }}</span></li>{% endfor %}
+    </ol>
+
+    <ol class="sky__hang" aria-label="Coming up, soonest first">
+      {% for h in hangers %}{% with r=h.release %}
+      <li class="hanger{% if not h.xm %} hanger--far{% endif %}" data-at="{{ r.release_at|date:'c' }}"
+          style="--x:{{ h.x }}%;--xm:{{ h.xm|default:h.x }}%;--drop:{{ h.drop }};--n:{{ forloop.counter0 }}">
+        <a class="hanger__art" href="{{ r.get_absolute_url }}">
+          <span class="frame">{% if h.image %}<img src="{{ h.image.image.url }}" alt="{{ h.image.alt_text }}" {% if h.image.width %}width="{{ h.image.width }}" height="{{ h.image.height }}"{% endif %} decoding="async" style="view-transition-name: art-{{ r.pk }}">{% endif %}</span>
+          <span class="label">
+            <span class="label__n">{{ h.number|pad2 }}</span>
+            <em class="label__title">{{ r.title }}</em>
+            <span class="label__artist">{{ r.artist.name }}</span>
+            <span class="label__when"><span data-until>{{ r.release_at|until }}</span><span class="sr-only"> — goes live {% when r.release_at 'full' %}. Edition of {{ r.edition_size|default:"one" }}. {{ r|money }}.</span></span>
+          </span>
+        </a>
+      </li>
+      {% endwith %}{% endfor %}
+    </ol>
+  </div>
+
   {% if hangers|length > 6 %}
   <p class="sky__more">Further out: {% for h in hangers %}{% if not h.xm %}<a href="{{ h.release.get_absolute_url }}">{{ h.release.title }}</a>{% if not forloop.last %}, {% endif %}{% endif %}{% endfor %}</p>
   {% endif %}
 
-  <div class="now" role="presentation">
+  <div class="now">
     <span class="now__label">Now</span>
     <time class="now__clock" datetime="{{ now|date:'c' }}" data-now>{% when now 'full' %}</time>
-    <a class="now__down" href="#ground">Back in time ↓</a>
+    <a class="now__down" href="#ground">Past drops</a>
   </div>
 </section>
 
@@ -48,22 +55,22 @@
            aria-label="{{ layer.month|date:'F Y' }}">
     <div class="stratum__inner">
       <header class="stratum__head">
-        <h3 class="stratum__month"><span class="serif-caps">{{ layer.month|date:"F" }}</span> <span class="stratum__year">{{ layer.month|date:"Y" }}</span></h3>
-        <p class="stratum__count">{{ layer.count }} drop{{ layer.count|pluralize }} · {{ layer.sold }} sold out</p>
+        <h3 class="stratum__month">{{ layer.month|date:"F" }} <span class="stratum__year">{{ layer.month|date:"Y" }}</span></h3>
+        <p class="stratum__count">{{ layer.count }} drop{{ layer.count|pluralize }} <span aria-hidden="true">·</span> {{ layer.sold }} sold out</p>
       </header>
       <ul class="stratum__finds">
         {% for f in layer.items %}{% with r=f.release %}
-        <li class="find" style="--lift:{{ f.lift }}px;--tilt:{{ f.tilt }}deg">
+        <li class="find">
           <a href="{{ r.get_absolute_url }}">
-            {% if f.image %}<span class="find__img"><img src="{{ f.image.image.url }}" alt="{{ f.image.alt_text }}" loading="lazy" decoding="async" {% if f.image.width %}width="{{ f.image.width }}" height="{{ f.image.height }}"{% endif %}></span>{% endif %}
+            {% if f.image %}<span class="frame frame--light"><img src="{{ f.image.image.url }}" alt="{{ f.image.alt_text }}" loading="lazy" decoding="async" {% if f.image.width %}width="{{ f.image.width }}" height="{{ f.image.height }}"{% endif %}></span>{% endif %}
             <span class="find__cap">
-              <strong>{{ r.title }}</strong>
-              <span>{{ r.artist.name }}</span>
+              <em class="label__title">{{ r.title }}</em>
+              <span class="label__artist">{{ r.artist.name }}</span>
               <span class="find__fact">{% when r.release_at 'day' %} · {{ r|money }}{% if r.edition_size %} · ed. {{ r.edition_size }}{% endif %}</span>
               <span class="find__fact">{% if r.sold_out %}Sold out{% if r.sold_out_after %} in {{ r.sold_out_after|duration_words }}{% endif %}{% elif r.is_just_dropped %}Not sold out yet{% else %}Did not sell out{% endif %}</span>
             </span>
           </a>
-          {% if f.listing %}<a class="glint" href="{{ f.listing.get_absolute_url }}">On the market · {{ f.listing.price_text }}</a>{% endif %}
+          {% if f.listing %}<a class="resale" href="{{ f.listing.get_absolute_url }}">Resale {{ f.listing.price_text }}<span class="sr-only">: {{ r.title }} on the DROP market</span></a>{% endif %}
         </li>
         {% endwith %}{% endfor %}
       </ul>
@@ -90,5 +97,5 @@
   </section>
 </section>
 
-<p class="when" aria-hidden="true" data-when-readout><span>Now</span></p>
+<p class="when" aria-hidden="true" data-when-readout>Viewing <span>Now</span></p>
 {% endblock %}

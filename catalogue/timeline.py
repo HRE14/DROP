@@ -21,34 +21,45 @@ CHARCOAL = (31, 29, 26)
 def hang(release_at, now=None):
     """Return (drop, scale): drop 0–1 is how far down the wire it hangs (1 = touching NOW)."""
     now = now or timezone.now()
-    hours = max(0.0, (release_at - now).total_seconds() / 3600)
-    t = min(1.0, math.log1p(hours) / math.log1p(HORIZON_HOURS))
-    drop = 1 - t ** 1.8  # spreads the days out down the wall
-    return drop, 0.55 + drop * 0.6
+    hours = (release_at - now).total_seconds() / 3600
+    drop = drop_for_hours(hours)  # the power spreads the days out down the wall
+    return drop, 1.0
+
+
+TICKS = [(24, "1 day"), (72, "3 days"), (168, "1 week"), (336, "2 weeks"), (672, "4 weeks")]
+
+
+def drop_for_hours(hours):
+    t = min(1.0, math.log1p(max(0.0, hours)) / math.log1p(HORIZON_HOURS))
+    return 1 - t ** 1.8
 
 
 def sky(releases, now=None):
-    """Lay out upcoming releases. Horizontal slots are shuffled so the hang isn't a staircase."""
+    """
+    Lay out upcoming releases as one ordered hang: soonest on the left, hanging
+    lowest; each later release a step to the right and a little higher.
+    """
     releases = list(releases)
     n = len(releases)
-    slots = list(range(n))
-    random.Random(7).shuffle(slots)
     mobile_n = min(n, 6)
     out = []
     for i, r in enumerate(releases):
-        drop, scale = hang(r.release_at, now)
-        jitter = random.Random(r.pk).uniform(-1.5, 1.5)
+        drop, _ = hang(r.release_at, now)
         out.append({
             "release": r,
             "image": r.lead_image,
+            "number": i + 1,
             "drop": round(drop, 4),
-            "scale": round(scale, 3),
-            "x": round(6 + (slots[i] + 0.5) / max(n, 1) * 84 + jitter, 2),
-            # Phones: two alternating lanes, so neighbours in time never collide.
-            "xm": round((29 if i % 2 == 0 else 71) + jitter, 2) if i < mobile_n else None,
-            "sway": round(random.Random(r.pk * 3).uniform(5.5, 8.5), 2),
+            "x": round(8 + (i / max(n - 1, 1)) * 73, 2),
+            # Phones: two lanes, alternating, so neighbours in time never collide.
+            "xm": (27 if i % 2 == 0 else 73) if i < mobile_n else None,
         })
     return out
+
+
+def scale():
+    """Guide lines for the time scale at the edge of the wall."""
+    return [{"label": label, "drop": round(drop_for_hours(h), 4)} for h, label in TICKS]
 
 
 def _mix(hex_colour, amount=0.32):
@@ -63,11 +74,11 @@ def _mix(hex_colour, amount=0.32):
 def _wave(seed):
     """A wavy top edge for a layer, as a CSS clip-path polygon."""
     rng = random.Random(seed)
-    phase, amp, freq = rng.uniform(0, math.tau), rng.uniform(10, 26), rng.uniform(1.2, 2.6)
+    phase, amp, freq = rng.uniform(0, math.tau), rng.uniform(5, 11), rng.uniform(0.8, 1.6)
     points = []
     for i in range(0, 41):
         x = i * 2.5
-        y = amp + amp * math.sin(x / 100 * freq * math.tau + phase) + rng.uniform(-2, 2)
+        y = amp + amp * math.sin(x / 100 * freq * math.tau + phase)
         points.append(f"{x:.1f}% {y:.0f}px")
     return "polygon(" + ", ".join(points) + ", 100% 100%, 0% 100%)"
 
