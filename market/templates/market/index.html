@@ -1,28 +1,61 @@
 {% extends "base.html" %}
 {% block title %}The market — DROP{% endblock %}
 {% block description %}New art releases sold by artists, galleries and publishers, and sold-out pieces resold by collectors — every listing checked and priced against the DROP record.{% endblock %}
+{% block body_class %}market-page{% endblock %}
 {% block content %}
-<section class="market-band" style="padding-top:var(--header-h)" aria-labelledby="market-title">
-  <h1 class="giant" id="market-title">Market</h1>
-  <div class="wrap">
-    <div class="market-band__intro">
-      <div>
-        <p class="soon">Checkout opens soon</p>
-        <p class="standfirst" style="margin-top:1rem">Buy new releases straight from the people who make them. Find the sold-out pieces you missed, resold by collectors.</p>
-      </div>
-      <p class="mb-0">Every listing is checked by DROP before it appears, with its provenance and the original release price from the record beside it. You can browse now; buying and selling open shortly.</p>
-    </div>
+
+{# ── You write the headline: letters follow your cursor (after Snarkitecture) ── #}
+<section class="scribe" data-scribe
+         data-phrase="The DROP market — buy new, resell the ones that got away — "
+         aria-labelledby="market-title">
+  <div class="scribe__ink" aria-hidden="true"></div>
+  <p class="scribe__hint" aria-hidden="true" data-scribe-hint>
+    <span class="scribe__hint-fine">Move your cursor to write the headline</span>
+    <span class="scribe__hint-touch">Your headline is drawn for you — or draw your own</span>
+  </p>
+
+  <div class="scribe__corner scribe__corner--tl">
+    <h1 class="scribe__title" id="market-title">The market</h1>
+    <p class="scribe__sub">Buy new. Resell the ones that got away.</p>
+  </div>
+  <div class="scribe__corner scribe__corner--bl">
+    <p class="soon">Checkout opens soon</p>
+  </div>
+  <div class="scribe__corner scribe__corner--br">
+    <p class="scribe__sign" data-scribe-sign hidden>Drawn by you, <span data-scribe-date></span></p>
+    <button class="scribe__btn scribe__btn--touch" type="button" data-scribe-touch aria-pressed="false">Draw with your finger</button>
+    <button class="scribe__btn" type="button" data-scribe-clear>Clear</button>
   </div>
 </section>
-<div class="notice-bar" role="note"><strong>Preview.</strong> Listings shown are sample content. Checkout, offers and payouts arrive in the next stage.</div>
-<section class="wrap" style="padding-block:3rem 6rem" aria-label="Listings">
-  <nav class="tabs" aria-label="Filter listings">
-    <a href="{% url 'market:index' %}" {% if not kind %}aria-current="page"{% endif %}>Everything</a>
-    {% for v, l in kinds %}<a href="?kind={{ v }}" {% if kind == v %}aria-current="page"{% endif %}>{{ l }}s ({% if v == 'new' %}{{ counts.new }}{% else %}{{ counts.resale }}{% endif %})</a>{% endfor %}
-    <a href="{% url 'market:sell' %}">Sell a piece →</a>
-  </nav>
-  <div class="listing-grid">
-    {% for listing in listings %}{% include "market/partials/card.html" %}{% empty %}<p class="empty">Nothing listed here yet.</p>{% endfor %}
-  </div>
+
+{# ── The listings: a quiet white grid ─────────────────────────────────── #}
+<section class="shelf" aria-labelledby="listings-title">
+  <header class="shelf__bar">
+    <h2 class="sr-only" id="listings-title">Listings</h2>
+    <nav class="shelf__tabs" aria-label="Filter listings">
+      <a href="{% url 'market:index' %}" {% if not kind %}aria-current="page"{% endif %}>Everything <span>{{ counts.new|add:counts.resale }}</span></a>
+      {% for v, l in kinds %}<a href="?kind={{ v }}" {% if kind == v %}aria-current="page"{% endif %}>{{ l }}s <span>{% if v == 'new' %}{{ counts.new }}{% else %}{{ counts.resale }}{% endif %}</span></a>{% endfor %}
+    </nav>
+    <a class="shelf__sell" href="{% url 'market:sell' %}">Sell a piece →</a>
+  </header>
+  <p class="shelf__note" role="note">Preview: listings are sample content. Every listing is checked by DROP and shown beside its original release price. Buying and selling open soon.</p>
+
+  <ul class="shelf__grid">
+    {% for listing in listings %}{% with release=listing.release image=listing.release.lead_image %}
+    <li>
+      <a class="shelf__item" href="{{ listing.get_absolute_url }}">
+        <span class="shelf__img">{% if image %}<img src="{{ image.image.url }}" alt="{{ image.alt_text }}" loading="lazy" decoding="async" {% if image.width %}width="{{ image.width }}" height="{{ image.height }}"{% endif %}>{% endif %}</span>
+        <span class="shelf__cap">
+          <span class="shelf__title">{{ release.title }}</span>
+          <span>{{ release.artist.name }}{% if listing.edition_number %} · {{ listing.edition_number }}{% endif %}</span>
+          <span class="shelf__price">{{ listing.price_text }}{% if listing.kind == "resale" and listing.change_from_original is not None %} <span class="shelf__delta">{% if listing.change_from_original >= 0 %}+{% endif %}{{ listing.change_from_original }}%</span>{% endif %}</span>
+          <span class="shelf__kind">{{ listing.get_kind_display }} · {{ listing.seller_name }}</span>
+        </span>
+      </a>
+    </li>
+    {% endwith %}{% empty %}
+    <li class="shelf__empty">Nothing listed here yet.</li>
+    {% endfor %}
+  </ul>
 </section>
 {% endblock %}

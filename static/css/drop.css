@@ -1236,3 +1236,85 @@ body.archive-page .site-header.is-compact .wordmark { font-size: 1.5rem; padding
 .tile__img--portrait { aspect-ratio: 4 / 5; }
 .tile__img--portrait img { width: 100%; height: 100%; object-fit: cover; }
 .tile__img--portrait { max-width: 20rem; }
+
+/* ==========================================================================
+   Market — you write the headline (after Snarkitecture), then a white shelf
+   ========================================================================== */
+body.market-page { background: #ffffff; }
+body.market-page .site-header:not(.is-compact) { background: transparent; }
+.scribe {
+  position: relative; height: 82svh; min-height: 32rem; overflow: hidden;
+  background: #ffffff; cursor: crosshair; touch-action: pan-y;
+  border-bottom: 1px solid #e6e3dd;
+}
+.scribe.is-drawing { touch-action: none; }
+.scribe__ink { position: absolute; inset: 0; pointer-events: none; }
+.scribe__ch {
+  position: absolute; left: 0; top: 0; transform-origin: 0 55%;
+  font: 500 clamp(2.25rem, 4.6vw, 4.5rem)/1 var(--display); letter-spacing: -0.02em; color: #111;
+  white-space: pre; user-select: none;
+}
+html.motion .scribe__ch { animation: ink-in 0.35s var(--ease) both; }
+@keyframes ink-in { from { opacity: 0; } }
+.scribe__hint {
+  position: absolute; inset: 0; display: grid; place-items: center; margin: 0; pointer-events: none;
+  font: 500 0.75rem/1 var(--mono); letter-spacing: 0.08em; color: #8a847c; transition: opacity 0.6s var(--ease);
+}
+.scribe__hint.is-gone { opacity: 0; }
+.scribe__hint-touch { display: none; }
+@media (hover: none), (pointer: coarse) {
+  .scribe__hint-fine { display: none; }
+  .scribe__hint-touch { display: inline; position: absolute; bottom: 5.5rem; }
+  .scribe { cursor: auto; }
+}
+.scribe__btn.scribe__btn--touch { display: none; }
+@media (hover: none), (pointer: coarse) { .scribe__btn.scribe__btn--touch { display: inline-flex; } }
+.scribe__corner { position: absolute; z-index: 2; margin: 0; }
+.scribe__corner--tl { left: var(--gutter); top: calc(var(--header-h) + 0.5rem); max-width: 22rem; }
+.scribe__corner--bl { left: var(--gutter); bottom: 1.25rem; }
+.scribe__corner--br { right: var(--gutter); bottom: 1.25rem; display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; justify-content: flex-end; }
+.scribe__title { font: 500 0.8125rem/1.2 var(--mono); letter-spacing: 0.04em; }
+.scribe__sub { margin: 0.35rem 0 0; font: italic 400 1rem/1.3 var(--serif); color: #57514a; }
+.scribe__sign { margin: 0; font: italic 400 0.9375rem/1.2 var(--serif); color: #57514a; }
+.scribe__btn {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 1rem; cursor: pointer;
+  border: 1px solid #111; border-radius: 999px; background: #fff; color: #111;
+  font: 500 0.75rem/1 var(--mono); letter-spacing: 0.06em;
+}
+.scribe__btn:hover, .scribe__btn[aria-pressed="true"] { background: #111; color: #fff; }
+
+.shelf { background: #ffffff; padding: 0 var(--gutter) 6rem; }
+.shelf__bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.25rem 0; }
+.shelf__tabs { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; }
+.shelf__tabs a, .shelf__sell {
+  display: inline-flex; align-items: center; gap: 0.4rem; min-height: 44px; text-decoration: none; color: #8a847c;
+  font: 500 0.8125rem/1 var(--mono); letter-spacing: 0.02em;
+}
+.shelf__tabs a span { font-size: 0.6875rem; }
+.shelf__tabs a[aria-current], .shelf__tabs a:hover, .shelf__sell { color: #111; }
+.shelf__tabs a[aria-current] { text-decoration: underline; text-underline-offset: 0.35em; }
+.shelf__note { margin: 0 0 2rem; font: 400 0.8125rem/1.5 var(--sans); color: #6b645c; max-width: 44rem; }
+.shelf__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem 1.25rem; }
+@media (min-width: 48em) { .shelf__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 72em) { .shelf__grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3rem 1.5rem; } }
+.shelf__item { display: grid; gap: 0.75rem; text-decoration: none; color: #111; }
+.shelf__img { display: grid; place-items: center; aspect-ratio: 4 / 5; background: #f5f4f1; padding: 14%; }
+.shelf__img img { max-height: 100%; width: auto; object-fit: contain; transition: filter 0.6s var(--ease), opacity 0.6s var(--ease), transform 0.6s var(--ease); }
+@media (hover: hover) {
+  .shelf__img img { filter: grayscale(1); opacity: 0.55; }
+  .shelf__item:hover .shelf__img img, .shelf__item:focus-visible .shelf__img img { filter: none; opacity: 1; transform: scale(1.03); }
+}
+.shelf__cap { display: grid; gap: 0.2rem; font: 400 0.75rem/1.35 var(--mono); color: #57514a; }
+.shelf__title { color: #111; font: italic 400 1rem/1.2 var(--serif); }
+.shelf__price { color: #111; font-weight: 600; }
+.shelf__delta { font-weight: 400; color: #57514a; }
+.shelf__kind { font-size: 0.6875rem; }
+.shelf__empty { grid-column: 1 / -1; font: italic 1.25rem var(--serif); }
+html.motion .scribe__ch { animation-duration: 0.45s; }
+@media (max-width: 47.99em) {
+  .scribe { height: 74svh; }
+  .scribe__corner--bl { display: none; }
+  .scribe__corner--br { left: var(--gutter); justify-content: flex-start; }
+  .scribe__sign { width: 100%; }
+  .scribe__hint-touch { bottom: 7.5rem; padding: 0 var(--gutter); text-align: center; }
+}

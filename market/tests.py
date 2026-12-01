@@ -27,6 +27,8 @@ class MarketTests(TestCase):
         page = self.client.get("/market/")
         self.assertContains(page, "Private collector, Leeds")
         self.assertNotContains(page, "Hidden seller")
+        self.assertContains(page, "data-scribe")  # the write-your-own headline
+        self.assertContains(page, '<h1 class="scribe__title" id="market-title">The market</h1>', html=False)
         detail = self.client.get(live.get_absolute_url())
         self.assertContains(detail, "+150% on the original")
         self.assertContains(detail, "Checkout opens soon")

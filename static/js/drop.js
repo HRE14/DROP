@@ -207,6 +207,121 @@
     form.querySelectorAll("select").forEach((sel) => sel.addEventListener("change", () => form.requestSubmit ? form.requestSubmit() : form.submit()));
   });
 
+  /* 12. Write the headline with your cursor (after Snarkitecture) -------- */
+  document.querySelectorAll("[data-scribe]").forEach((root) => {
+    const ink = root.querySelector(".scribe__ink");
+    const phrase = root.dataset.phrase || "DROP ";
+    const hint = root.querySelector("[data-scribe-hint]");
+    const sign = root.querySelector("[data-scribe-sign]");
+    const touchBtn = root.querySelector("[data-scribe-touch]");
+    const MAX = 700;
+    let index = 0, anchor = null, drawn = 0, touchDrawing = false;
+
+    // Measure each character in the headline font, so letters sit snugly along the path.
+    const probe = document.createElement("span");
+    probe.className = "scribe__ch";
+    ink.append(probe);
+    const font = getComputedStyle(probe).font;
+    probe.style.visibility = "hidden";
+    const ctx = document.createElement("canvas").getContext("2d");
+    ctx.font = font;
+    const widths = {};
+    const width = (ch) => (widths[ch] ??= Math.max(ctx.measureText(ch).width, ch === " " ? 14 : 6) * 1.04);
+
+    const place = (x, y, angle) => {
+      const ch = phrase[index % phrase.length];
+      index++;
+      if (ch === " ") return width(ch);
+      const s = document.createElement("span");
+      s.className = "scribe__ch";
+      s.textContent = ch;
+      s.style.transform = `translate(${x}px, ${y}px) rotate(${angle}rad) translateY(-55%)`;
+      ink.append(s);
+      if (ink.childElementCount > MAX) ink.firstElementChild.remove();
+      drawn++;
+      if (drawn === 1) {
+        hint?.classList.add("is-gone");
+        if (sign) {
+          sign.hidden = false;
+          const d = sign.querySelector("[data-scribe-date]");
+          if (d) d.textContent = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "long", year: "numeric" }).format(new Date());
+        }
+      }
+      return width(ch);
+    };
+
+    // Lay letters from the anchor towards the pointer, one character-width at a time.
+    const drawTo = (x, y) => {
+      if (!anchor) { anchor = { x, y }; return; }
+      let dx = x - anchor.x, dy = y - anchor.y, dist = Math.hypot(dx, dy);
+      let next = width(phrase[index % phrase.length]);
+      while (dist >= next) {
+        const angle = Math.atan2(dy, dx);
+        const step = place(anchor.x, anchor.y, angle);
+        anchor = { x: anchor.x + Math.cos(angle) * step, y: anchor.y + Math.sin(angle) * step };
+        dx = x - anchor.x; dy = y - anchor.y; dist = Math.hypot(dx, dy);
+        next = width(phrase[index % phrase.length]);
+      }
+    };
+    const local = (e) => { const r = root.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+    const onUI = (e) => e.target.closest("button, a, .scribe__corner");
+
+    root.addEventListener("pointermove", (e) => {
+      if (onUI(e)) { anchor = null; return; }
+      if (e.pointerType === "touch" && !touchDrawing) return;
+      drawTo(...local(e));
+    });
+    root.addEventListener("pointerdown", (e) => { if (!onUI(e)) anchor = null; });
+    root.addEventListener("pointerleave", () => { anchor = null; });
+
+    root.querySelector("[data-scribe-clear]")?.addEventListener("click", () => {
+      ink.textContent = ""; anchor = null; drawn = 0; index = 0;
+      if (sign) sign.hidden = true;
+    });
+    touchBtn?.addEventListener("click", () => {
+      touchDrawing = !touchDrawing;
+      root.classList.toggle("is-drawing", touchDrawing);
+      touchBtn.setAttribute("aria-pressed", String(touchDrawing));
+      touchBtn.textContent = touchDrawing ? "Done drawing" : "Draw with your finger";
+    });
+
+    // Phones, keyboards and reduced motion: the headline is drawn for you along a curve.
+    const autoDraw = (animated) => {
+      const r = root.getBoundingClientRect();
+      // Write the phrase once, as gently waving lines that wrap at word breaks.
+      const lineLen = r.width * 0.84;
+      const words = phrase.replace(/[\s—]+$/, "").match(/\S+\s*/g) || [];
+      const lines = [];
+      let pos = 0, cur = null;
+      words.forEach((wd) => {
+        const w = [...wd].reduce((sum, ch) => sum + width(ch), 0);
+        if (!cur || cur.w + w > lineLen) { cur = { start: pos, end: pos, w: 0 }; lines.push(cur); }
+        cur.end = pos + wd.length; cur.w += w; pos += wd.length;
+      });
+      const lineH = parseFloat(getComputedStyle(probe).fontSize) * 1.3 || 60;
+      const top = r.height * 0.52 - ((lines.length - 1) * lineH) / 2;
+      const before = ink.childElementCount;
+      lines.forEach((line, row) => {
+        anchor = null;
+        index = line.start;
+        const y0 = top + row * lineH, amp = lineH * 0.16;
+        const x0 = r.width * 0.08 + (lineLen - line.w) * (row % 2 ? 0.7 : 0.15);
+        for (let x = 0; index < line.end && x < r.width * 1.5; x += 2) {
+          drawTo(x0 + x, y0 + amp * Math.sin((x / lineLen) * Math.PI * 2 + row * 1.3));
+        }
+      });
+      anchor = null;
+      if (animated) {
+        // Letters appear one after another, as if being written.
+        [...ink.children].slice(before).forEach((el, n) => { el.style.animationDelay = `${n * 45}ms`; });
+      }
+    };
+    const coarse = window.matchMedia("(hover: none), (pointer: coarse)").matches;
+    if (coarse || !motion) autoDraw(motion);
+    // Keyboard users who tab into the page also get a finished headline.
+    root.addEventListener("focusin", () => { if (!drawn) autoDraw(false); });
+  });
+
   /* 6. Premiere slider: numbered, thin progress bar, pausable ------------ */
   document.querySelectorAll("[data-premiere]").forEach((root) => {
     const track = root.querySelector(".premiere__track");
