@@ -142,6 +142,60 @@
     update();
   });
 
+  /* 10. Time is the page: the NOW clock, hangers lowering, the date readout */
+  const sky = document.querySelector("[data-sky]");
+  if (sky) {
+    const HORIZON = 24 * 28;
+    const clock = sky.querySelector("[data-now]");
+    const until = (ms) => {
+      const m = Math.floor(ms / 60000);
+      if (m <= 0) return "now";
+      if (m < 60) return `in ${m} minute${m === 1 ? "" : "s"}`;
+      const h = Math.floor(m / 60);
+      if (h < 48) return `in ${h} hour${h === 1 ? "" : "s"}`;
+      return `in ${Math.floor(h / 24)} days`;
+    };
+    const tick = () => {
+      const now = new Date();
+      if (clock) {
+        clock.setAttribute("datetime", now.toISOString());
+        clock.textContent = new Intl.DateTimeFormat(undefined, fmt.full).format(now);
+      }
+      sky.querySelectorAll(".hanger[data-at]").forEach((el) => {
+        const ms = new Date(el.dataset.at) - now;
+        const hours = Math.max(0, ms / 3.6e6);
+        const drop = 1 - Math.pow(Math.min(1, Math.log1p(hours) / Math.log1p(HORIZON)), 1.8);
+        el.style.setProperty("--drop", drop.toFixed(4));
+        el.style.setProperty("--s", (0.55 + drop * 0.6).toFixed(3));
+        const label = el.querySelector("[data-until]");
+        if (label) label.textContent = until(ms);
+      });
+    };
+    tick();
+    // Once a minute is plenty: calm, never a ticking countdown.
+    setInterval(tick, 60000);
+
+    const readout = document.querySelector("[data-when-readout]");
+    const layers = document.querySelectorAll("[data-when]");
+    if (readout && layers.length && "IntersectionObserver" in window) {
+      const label = readout.querySelector("span");
+      const visible = new Map();
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((e) => (e.isIntersecting && e.intersectionRatio > 0.04 ? visible.set(e.target, true) : visible.delete(e.target)));
+        // The layer nearest the middle of the screen is "when" you are.
+        let best = null, bestDist = Infinity;
+        visible.forEach((_, el) => {
+          const r = el.getBoundingClientRect();
+          const d = Math.abs(r.top + r.height / 2 - window.innerHeight / 2);
+          if (d < bestDist) { bestDist = d; best = el; }
+        });
+        if (best) label.textContent = best.dataset.when;
+        readout.classList.toggle("is-on", !!best);
+      }, { threshold: [0, 0.05, 0.25, 0.5, 0.75, 1] });
+      layers.forEach((l) => io.observe(l));
+    }
+  }
+
   /* 6. Premiere slider: numbered, thin progress bar, pausable ------------ */
   document.querySelectorAll("[data-premiere]").forEach((root) => {
     const track = root.querySelector(".premiere__track");

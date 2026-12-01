@@ -298,3 +298,39 @@ def in_room(art, rng, size=(1800, 1200)):
     desc = (f"The work shown framed, with a white mount, on {room['name']}, lit by soft window light, "
             "above a low wooden sideboard with a stack of books and a dark ceramic vase.")
     return scene, desc
+
+
+def pencil_marks(img, rng, edition_text):
+    """Add a pencilled edition number (left) and signature (right) in the bottom margin."""
+    from PIL import ImageFont
+
+    w, h = img.size
+    corner = img.getpixel((int(w * 0.5), int(h * 0.975)))
+    if not (min(corner) > 200 and max(corner) - min(corner) < 40):
+        # Full-bleed image: print it on a sheet with a deeper bottom margin.
+        m = int(w * 0.07)
+        sheet = Image.new("RGB", (w + 2 * m, h + m + int(m * 1.6)), (244, 241, 233))
+        sheet.paste(img, (m, m))
+        img = _paper(sheet.resize((w, int(w * sheet.height / sheet.width))), rng, 6)
+        w, h = img.size
+    else:
+        img = img.copy()
+    d = ImageDraw.Draw(img)
+    pencil = (118, 112, 104)
+    y = int(h * 0.955)
+    try:
+        font = ImageFont.load_default(size=max(14, w // 60))
+    except TypeError:  # older Pillow
+        font = ImageFont.load_default()
+    d.text((int(w * 0.1), y - w // 90), edition_text, fill=pencil, font=font)
+    # A loose, looping signature.
+    x = w * rng.uniform(0.66, 0.72)
+    pts = []
+    fx, fy = rng.uniform(5, 8), rng.uniform(3, 5)
+    for i in range(120):
+        t = i / 119
+        pts.append((x + t * w * 0.18 + math.sin(t * math.tau * fx) * w * 0.008,
+                    y + math.cos(t * math.tau * fy) * h * 0.006 - t * h * 0.004))
+    d.line(pts, fill=pencil, width=max(2, w // 600), joint="curve")
+    d.line([(x + w * 0.02, y + h * 0.012), (x + w * 0.21, y + h * 0.008)], fill=pencil, width=1)
+    return img

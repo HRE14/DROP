@@ -87,3 +87,28 @@ def first_item(value):
 @register.filter
 def second_item(value):
     return value[1] if value and len(value) > 1 else ""
+
+
+@register.filter
+def until(dt):
+    """'in 40 minutes', 'in 5 hours', 'in 3 days' — calm, no ticking seconds."""
+    if dt is None:
+        return ""
+    minutes = int((dt - timezone.now()).total_seconds() // 60)
+    if minutes <= 0:
+        return "now"
+    if minutes < 60:
+        return f"in {minutes} minute{'s' if minutes != 1 else ''}"
+    hours = minutes // 60
+    if hours < 48:
+        return f"in {hours} hour{'s' if hours != 1 else ''}"
+    return f"in {hours // 24} days"
+
+
+@register.filter
+def pct(value):
+    """0.734 -> '73.4' for use in CSS custom properties."""
+    try:
+        return f"{float(value) * 100:.2f}"
+    except (TypeError, ValueError):
+        return "0"

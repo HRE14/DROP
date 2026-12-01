@@ -209,6 +209,26 @@ class Release(Curated):
         return problems
 
 
+def main_colour(field_file):
+    """The most characteristic colour of an image, ignoring paper-white margins."""
+    try:
+        from PIL import Image
+
+        field_file.open("rb")
+        img = Image.open(field_file).convert("RGB")
+        img.thumbnail((80, 80))
+        w, h = img.size
+        img = img.crop((int(w * 0.15), int(h * 0.15), int(w * 0.85), int(h * 0.85)))
+        pixels = [p for p in img.getdata() if not (min(p) > 205 and max(p) - min(p) < 30)] or list(img.getdata())
+        # Prefer saturated pixels: they carry the work's character.
+        pixels.sort(key=lambda p: max(p) - min(p), reverse=True)
+        top = pixels[: max(1, len(pixels) // 3)]
+        r, g, b = (sum(c[i] for c in top) // len(top) for i in range(3))
+        return f"#{r:02x}{g:02x}{b:02x}"
+    except Exception:  # noqa: BLE001
+        return ""
+
+
 class ReleaseImage(models.Model):
     release = models.ForeignKey(Release, on_delete=models.CASCADE, related_name="images")
     image = models.ImageField(upload_to="releases/")
@@ -221,6 +241,7 @@ class ReleaseImage(models.Model):
     order = models.PositiveSmallIntegerField(default=0)
     width = models.PositiveIntegerField(null=True, blank=True, editable=False)
     height = models.PositiveIntegerField(null=True, blank=True, editable=False)
+    colour = models.CharField(max_length=7, blank=True, editable=False, help_text="The artwork's main colour, worked out automatically.")
 
     class Meta:
         ordering = ["order", "id"]
@@ -234,6 +255,8 @@ class ReleaseImage(models.Model):
                 self.width, self.height = self.image.width, self.image.height
             except Exception:  # noqa: BLE001 — a missing file shouldn't block saving
                 pass
+        if self.image and not self.colour:
+            self.colour = main_colour(self.image)
         super().save(*args, **kwargs)
 
     @property

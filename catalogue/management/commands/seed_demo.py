@@ -19,7 +19,7 @@ from django.utils import timezone
 from django.utils.text import slugify
 
 from accounts.models import User
-from catalogue.artgen import detail, in_room, paint
+from catalogue.artgen import detail, in_room, paint, pencil_marks
 from catalogue.models import Interview, Maker, Origin, Release, ReleaseImage, ReviewStatus
 from market.models import Listing
 
@@ -157,6 +157,10 @@ class Command(BaseCommand):
             slug = slugify(f"{title}-{artist.name}")
             hour = rng.choice([10, 12, 17, 18])
             release_at = (now + timedelta(days=days)).replace(hour=hour)
+            if i == 0:  # something about to drop, so the wall shows the full effect
+                release_at = now + timedelta(hours=5)
+            elif i == 1:
+                release_at = now + timedelta(hours=26)
             fmt = FORMAT_BY_STYLE.get(style, rng.choice(["print", "print", "edition"]))
             if fmt == "object":
                 edition, price = rng.choice([12, 20, 30]), rng.choice([280, 420, 650, 1200])
@@ -182,6 +186,9 @@ class Command(BaseCommand):
                 release.images.all().delete()
                 orientation = "square" if fmt == "object" and rng.random() < 0.3 else rng.choice(["portrait", "portrait", "landscape", "square"])
                 img, desc = paint(style, palette, orientation, seed=1000 + i)
+                if fmt != "object":
+                    img = pencil_marks(img, rng, f"{rng.randint(1, edition)}/{edition}")
+                    desc += " Pencilled edition number at bottom left and the artist's signature at bottom right."
                 ri = ReleaseImage(release=release, alt_text=desc, order=0)
                 ri.image.save(f"{slug}.jpg", _jpeg(img), save=False)
                 ri.width, ri.height = img.size

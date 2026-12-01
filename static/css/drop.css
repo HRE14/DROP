@@ -718,3 +718,158 @@ html.motion .circles span { animation: drift 18s ease-in-out infinite alternate;
 .steps--5 .step__title { font-size: clamp(1.4rem, 4.5vw, 2rem); }
 @media (min-width: 60em) { .steps--5 { grid-template-columns: repeat(5, 1fr); } }
 .menu__list li:nth-child(6) { --n: 6; }
+
+/* ==========================================================================
+   v3 — TIME IS THE PAGE
+   Above the NOW line, upcoming releases hang on wires: lower = sooner.
+   Below it, past drops settle into layers of sediment, newest on top.
+   ========================================================================== */
+body.home { background: var(--oxblood); }
+body.home .site-header:not(.is-compact) .wordmark { visibility: hidden; }
+.sky {
+  position: relative; height: 100svh; min-height: 40rem; max-height: 72rem;
+  background:
+    radial-gradient(120% 70% at 50% 0%, #f7f5f1 0%, var(--paper) 55%, #e2ded7 100%);
+  overflow: hidden; isolation: isolate;
+  --now-h: 4.25rem;
+  --base: clamp(96px, 10.5vw, 196px);
+}
+/* The hanging rail along the top of the wall. */
+.sky::before {
+  content: ""; position: absolute; left: 0; right: 0; top: calc(var(--header-h) + 0.5rem); height: 3px;
+  background: linear-gradient(#bdb6ab, #9e968a); box-shadow: 0 2px 3px rgba(0,0,0,0.12); z-index: 1;
+}
+.sky__ghost {
+  position: absolute; left: -0.04em; bottom: calc(var(--now-h) - 0.13em); margin: 0; z-index: 0;
+  font: 800 42vw/0.78 var(--display); letter-spacing: -0.065em; white-space: nowrap;
+  color: transparent; -webkit-text-stroke: 1.5px rgba(31, 29, 26, 0.2); pointer-events: none;
+}
+.sky__key {
+  position: absolute; z-index: 3; left: var(--gutter); top: calc(var(--header-h) + 1.5rem);
+  max-width: 17rem; font: 400 0.875rem/1.4 var(--sans); color: var(--muted);
+}
+.sky__key em { font-family: var(--serif); color: var(--ink); }
+.sky__title { font: 800 1.5rem/1 var(--display); letter-spacing: -0.04em; color: var(--ink); margin-bottom: 0.5rem; }
+.sky__hang {
+  position: absolute; z-index: 2; left: 0; right: 0;
+  top: calc(var(--header-h) + 0.5rem + 3px); bottom: var(--now-h);
+}
+.hanger {
+  position: absolute; top: 0; left: var(--x); width: 0;
+  height: calc(3% + var(--drop) * 72%);
+  transform-origin: 50% 0;
+  transition: height 2.5s var(--ease);
+}
+/* The wire. */
+.hanger::before {
+  content: ""; position: absolute; left: -0.5px; top: 0; bottom: 0; width: 1px;
+  background: linear-gradient(rgba(31,29,26,0.55), rgba(31,29,26,0.35));
+}
+.hanger::after { /* the hook on the rail */
+  content: ""; position: absolute; left: -4px; top: -5px; width: 8px; height: 8px; border-radius: 50%;
+  background: #8f877b;
+}
+.hanger__art {
+  position: absolute; top: 100%; left: 0; transform: translateX(-50%);
+  width: calc(var(--base) * var(--s)); display: block; text-decoration: none; color: var(--ink);
+}
+.hanger__art img {
+  width: 100%; background: var(--white);
+  box-shadow: 0 1px 0 rgba(0,0,0,0.06), 0 22px 40px -18px rgba(31,29,26,0.55), 0 8px 12px -10px rgba(31,29,26,0.4);
+  transition: transform 0.6s var(--ease), box-shadow 0.6s var(--ease);
+}
+.hanger__art:hover img, .hanger__art:focus-visible img { transform: translateY(-4px) scale(1.03); box-shadow: 0 34px 60px -20px rgba(31,29,26,0.6); }
+.hanger__label { display: grid; gap: 0.1rem; margin-top: 0.6rem; font-size: 0.75rem; line-height: 1.25; text-align: center; min-width: 9rem; margin-inline: -2rem; }
+.hanger__label strong { font: 400 0.9375rem/1.1 var(--serif); text-transform: uppercase; }
+.hanger__when { font: 500 0.6875rem/1.2 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--focus); }
+.hanger:hover, .hanger:focus-within { z-index: 5; }
+
+html.motion .hanger {
+  animation: lower 1.9s cubic-bezier(0.25, 1.25, 0.45, 1) both, sway var(--sway, 7s) ease-in-out 2s infinite alternate;
+  animation-delay: calc(var(--n) * 0.11s), calc(var(--n) * 0.11s + 1.9s);
+}
+@keyframes lower { from { height: 0; } }
+@keyframes sway { from { transform: rotate(-0.7deg); } to { transform: rotate(0.7deg); } }
+
+.sky__more { display: none; }
+.now {
+  position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; height: var(--now-h);
+  display: flex; align-items: center; gap: 1rem; padding: 0 var(--gutter);
+  border-top: 1px solid var(--ink); background: linear-gradient(rgba(239,237,234,0.9), var(--paper));
+}
+.now::before { /* the line glows slightly where time is */
+  content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--focus) 40%, var(--focus) 60%, transparent);
+}
+.now__label { font: 700 0.8125rem/1 var(--mono); letter-spacing: 0.2em; color: var(--focus); }
+.now__clock { font: 500 0.8125rem/1.2 var(--mono); }
+.now__down { margin-left: auto; display: inline-flex; align-items: center; min-height: 44px; font: 500 0.8125rem/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; }
+
+@media (max-width: 47.99em) {
+  /* On phones the wall is taller than the screen: scroll down it towards NOW. */
+  .sky { --base: 128px; height: 138svh; max-height: none; min-height: 54rem; }
+  .sky__ghost { font-size: 44vw; }
+  .hanger { left: var(--xm); }
+  .hanger--far { display: none; }
+  .hanger__label { min-width: 7.5rem; margin-inline: -1.5rem; }
+  .hanger__label > span:not(.hanger__when):not(.sr-only) { display: none; }
+  .sky__key { max-width: 12rem; font-size: 0.8125rem; }
+  .sky__more { display: block; position: absolute; z-index: 3; left: var(--gutter); right: var(--gutter); bottom: calc(var(--now-h) + 0.5rem); margin: 0; font-size: 0.75rem; color: var(--muted); }
+  .now__clock { font-size: 0.6875rem; }
+}
+
+/* ── The ground ─────────────────────────────────────────────────────────── */
+.ground { position: relative; background: var(--oxblood); color: var(--on-dark); }
+.stratum {
+  position: relative; z-index: var(--z);
+  margin-top: -2.75rem; padding-top: 2.75rem;
+  background: var(--bg); clip-path: var(--wave);
+  --stroke: var(--on-dark);
+}
+.stratum:first-of-type { margin-top: 0; }
+.stratum::before { /* the lighter crust at the top of each layer */
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(rgba(255,255,255,0.09), transparent 3.5rem), linear-gradient(transparent 70%, rgba(0,0,0,0.25));
+}
+.stratum__inner { position: relative; z-index: 4; padding: 2.5rem var(--gutter) 4.5rem; }
+.stratum__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.5rem 2rem; margin-bottom: 2rem; }
+.stratum__month { font-size: clamp(2.5rem, 9vw, 6.5rem); line-height: 0.9; color: var(--on-dark); }
+.stratum__year { font: 500 0.875rem/1 var(--mono); letter-spacing: 0.1em; vertical-align: top; }
+.stratum__count { margin: 0; font: 500 0.75rem/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--on-dark); }
+.stratum__finds { display: flex; flex-wrap: wrap; gap: 2.5rem 1.75rem; align-items: flex-start; }
+.find { position: relative; width: clamp(9.5rem, 17vw, 14rem); transform: translateY(var(--lift)) rotate(var(--tilt)); }
+.find > a { display: grid; gap: 0.6rem; text-decoration: none; color: var(--on-dark); }
+.find__img { display: block; background: var(--white); padding: 0.35rem; box-shadow: 0 18px 30px -16px rgba(0,0,0,0.7); transition: transform 0.5s var(--ease); }
+.find > a:hover .find__img, .find > a:focus-visible .find__img { transform: translateY(-6px) rotate(calc(var(--tilt) * -1)); }
+.find__cap { display: grid; gap: 0.15rem; font-size: 0.8125rem; line-height: 1.3; }
+.find__cap strong { font: 400 1rem/1.1 var(--serif); text-transform: uppercase; }
+.find__fact { font: 500 0.6875rem/1.35 var(--mono); letter-spacing: 0.04em; text-transform: uppercase; color: var(--on-dark); opacity: 0.92; }
+.glint {
+  position: absolute; z-index: 2; top: -0.9rem; right: -0.9rem; display: inline-flex; align-items: center; min-height: 32px; padding: 0 0.75rem;
+  background: var(--sun); color: var(--brown); border-radius: 999px; text-decoration: none;
+  font: 800 0.6875rem/1 var(--condensed); letter-spacing: 0.04em; text-transform: uppercase;
+  box-shadow: 0 0 0 0 rgba(245, 213, 71, 0.6);
+}
+html.motion .glint { animation: glint 3.2s ease-in-out infinite; }
+@keyframes glint { 0%, 70%, 100% { box-shadow: 0 0 0 0 rgba(245, 213, 71, 0); } 80% { box-shadow: 0 0 0 8px rgba(245, 213, 71, 0.35); } }
+
+.bedrock { position: relative; background: #151311; margin-top: -2.75rem; padding: 6rem 0 5rem; clip-path: polygon(0 2.5rem, 20% 1rem, 45% 2.2rem, 70% 0.6rem, 100% 2rem, 100% 100%, 0 100%); }
+.bedrock .wrap { position: relative; z-index: 4; }
+.bedrock .chapter { justify-content: flex-start; color: var(--on-dark-muted); }
+.bedrock__title { font-size: clamp(2.25rem, 8vw, 5.5rem); margin: 1.5rem 0 2.5rem; color: var(--on-dark); }
+.bedrock .figure { border-color: var(--rule-dark); }
+.bedrock .figure__label { color: var(--on-dark-muted); }
+.bedrock__links { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2.5rem; }
+.bedrock .btn--solid { background: var(--paper); color: var(--ink); border-color: var(--paper); }
+.bedrock .btn:not(.btn--solid) { color: var(--on-dark); }
+.bedrock :focus-visible, .stratum :focus-visible { outline-color: var(--focus-dark); }
+
+/* The date you've scrolled back to. */
+.when {
+  position: fixed; z-index: 40; right: var(--gutter); bottom: 1rem; margin: 0;
+  font: 700 clamp(1.25rem, 3vw, 2.25rem)/1 var(--display); letter-spacing: -0.03em; text-transform: uppercase;
+  color: var(--on-dark); mix-blend-mode: difference; pointer-events: none;
+  opacity: 0; transform: translateY(0.5rem); transition: opacity 0.4s var(--ease), transform 0.4s var(--ease);
+}
+.when.is-on { opacity: 1; transform: none; }
+body.home .site-footer { display: none; }

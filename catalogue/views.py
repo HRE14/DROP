@@ -37,39 +37,24 @@ def record_stats(qs=None):
 
 
 def home(request):
-    now = timezone.now()
-    releases = _releases()
-    upcoming = list(releases.filter(release_at__gt=now).order_by("release_at")[:8])
-    just_dropped = list(
-        releases.filter(release_at__lte=now, release_at__gte=now - timedelta(days=JUST_DROPPED_DAYS))
-        .order_by("-release_at")[:6]
-    )
-    featured = list(
-        releases.filter(featured=True, release_at__gte=now - timedelta(days=JUST_DROPPED_DAYS))
-        .order_by("release_at")[:4]
-    ) or upcoming[:4]
-    interview = Interview.objects.public().select_related("maker").first()
-    artists = list(Maker.objects.public().filter(kind=Maker.Kind.ARTIST).prefetch_related("releases__images")[:7])
-    wall = []
-    for artist in artists:
-        rel = next((r for r in artist.releases.all() if r.review_status == "approved" and r.images.all()), None)
-        if rel:
-            wall.append({"artist": artist, "release": rel, "image": rel.images.all()[0]})
+    """Time is the page: upcoming releases hang above NOW, past drops settle below."""
     from market.models import Listing
 
-    listings = list(
-        Listing.objects.public().filter(release__review_status="approved", state="available")
-        .select_related("release", "release__artist").prefetch_related("release__images")
-        .order_by("kind", "-listed_at")[:4]
-    )
+    from .timeline import sky, strata
+
+    now = timezone.now()
+    releases = _releases()
+    upcoming = list(releases.filter(release_at__gt=now).order_by("release_at")[:9])
+    past = list(releases.filter(release_at__lte=now).order_by("-release_at"))
+    cheapest = {}
+    for listing in (Listing.objects.public().filter(state="available", release__in=past).order_by("asking_price")):
+        cheapest.setdefault(listing.release_id, listing)
     return render(request, "catalogue/home.html", {
-        "listings": listings,
-        "featured": featured,
-        "upcoming": upcoming,
-        "just_dropped": just_dropped,
-        "interview": interview,
-        "wall": wall[:6],
+        "now": now,
+        "hangers": sky(upcoming, now),
+        "layers": strata(past, cheapest),
         "stats": record_stats(),
+        "market_count": Listing.objects.public().filter(state="available").count(),
     })
 
 

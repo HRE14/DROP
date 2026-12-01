@@ -1,6 +1,6 @@
 # DROP — Product Requirements
 
-**Version:** 1.2 (2026-12-01: marketplace brought forward; design blends all four references)
+**Version:** 1.3 (2026-12-01: home page concept "Time is the page"; marketplace brought forward)
 **Owner:** HRE14
 **Status:** First release built locally; marketplace designed, checkout next.
 
@@ -58,6 +58,12 @@ Release announcements are scattered across Instagram, newsletters and gallery we
   - header shrinks to a compact "Menu" button on scroll.
   - Built with plain CSS where possible to keep phones fast; all of it off under reduced-motion settings.
 - **Type and colour cues:** mix solid and outlined display type for headlines and artist names; a rich, moody colour for brand sections with clean white sections for artwork; prices small and quiet.
+- **Home page concept — "Time is the page"** (chosen 2026-12-01): the home page is one live timeline, not a stack of sections.
+  - *The sky:* upcoming releases hang on wires from a gallery rail. The sooner a release goes live, the lower and larger it hangs; positions update through the day (calmly, once a minute — never a ticking countdown).
+  - *NOW:* a single hairline with the visitor's local time.
+  - *The ground:* past drops settle below in layers of sediment, one per month, coloured by their artworks; pieces back on the market glint. Scrolling down travels back in time, with a date readout.
+  - Screen readers and keyboards get the same content as ordered lists (soonest first; newest past first); reduced motion removes the lowering, swaying and glints.
+  - Sample artworks are generated placeholders (now signed and numbered in pencil); real images, with permission, before launch.
 - **How the four references are blended** (agreed 2026-12-01 — no single reference leads):
   - opening: a giant DROP wordmark bleeding off the screen, minimal numbered navigation, drifting "kinetic" words (Santalarch);
   - a "Prologue" manifesto in serif capitals that lights up word by word, ✦ chapter markers, sand and charcoal (Sondaven);
