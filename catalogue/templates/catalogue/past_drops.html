@@ -1,50 +1,136 @@
 {% extends "base.html" %}
 {% load drop %}
 {% block title %}Past drops — the DROP record{% endblock %}
+{% block body_class %}archive-page{% endblock %}
 {% block content %}
-<header class="page-head">
-  <div class="wrap">
-    <p class="kicker">The record</p>
-    <h1 class="page-head__title display"><span>Past</span> <span class="outline">drops</span></h1>
-    <p class="standfirst">What was released, when, for how much — and how fast it went.</p>
-    <div class="figures figures--4" style="margin-top:3rem">
-      <p class="figure"><span class="figure__num">{{ stats.total }}</span><span class="figure__label">Drops recorded</span></p>
-      <p class="figure"><span class="figure__num">{{ stats.sold_out_pct }}<small>%</small></span><span class="figure__label">Sold out</span></p>
-      <p class="figure"><span class="figure__num">{% if stats.fastest %}{{ stats.fastest|duration_words }}{% else %}—{% endif %}</span><span class="figure__label">Fastest sell-out</span></p>
-      <p class="figure"><span class="figure__num">{% if stats.median %}{{ stats.median|duration_words }}{% else %}—{% endif %}</span><span class="figure__label">Typical sell-out</span></p>
-    </div>
-  </div>
-</header>
+<div class="archive">
 
-<section class="wrap" aria-labelledby="results-title" style="padding-bottom:6rem">
-  <form class="filters" method="get" role="search" aria-label="Search past drops">
-    <div class="field"><label for="q">Search artist, title, gallery or medium</label><input id="q" name="q" type="search" value="{{ q }}"></div>
-    <div class="field"><label for="format">Format</label>
-      <select id="format" name="format"><option value="">All formats</option>{% for v, l in formats %}<option value="{{ v }}" {% if v == fmt %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
-    <div class="field"><label for="status">Status</label>
-      <select id="status" name="status"><option value="">Any</option><option value="sold_out" {% if status == 'sold_out' %}selected{% endif %}>Sold out</option><option value="available" {% if status == 'available' %}selected{% endif %}>Did not sell out</option></select></div>
-    <button class="btn btn--solid" type="submit">Search</button>
+  {# Title row: four hairline cells #}
+  <header class="archive__head">
+    <div class="cell cell--title">
+      <p class="cell__eyebrow">The record</p>
+      <h1 class="archive__title">Past drops</h1>
+    </div>
+    <div class="cell cell--stat"><span class="figure__num">{{ stats.total }}</span><span class="cell__eyebrow">Drops recorded</span></div>
+    <div class="cell cell--stat"><span class="figure__num">{{ stats.sold_out_pct }}<small>%</small></span><span class="cell__eyebrow">Sold out</span></div>
+    <div class="cell cell--stat"><span class="figure__num">{% if stats.median %}{{ stats.median|duration_words }}{% else %}—{% endif %}</span><span class="cell__eyebrow">Typical sell-out</span></div>
+  </header>
+
+  {# Controls: search, filters, sort, view — sticky under the header #}
+  <form class="archive__controls" method="get" role="search" aria-label="Search and filter past drops" data-autosubmit>
+    <div class="cell cell--search">
+      <label class="sr-only" for="q">Search artist, title, gallery or medium</label>
+      <input id="q" name="q" type="search" value="{{ q }}" placeholder="Search artist, title, gallery, medium" autocomplete="off">
+      <button class="cell__go" type="submit">Search</button>
+    </div>
+    <div class="cell">
+      <label class="cell__eyebrow" for="format">Format</label>
+      <select id="format" name="format"><option value="">All formats</option>{% for v, l in formats %}<option value="{{ v }}" {% if v == fmt %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+    </div>
+    <div class="cell">
+      <label class="cell__eyebrow" for="status">Status</label>
+      <select id="status" name="status">
+        <option value="">Any</option>
+        <option value="sold_out" {% if status == 'sold_out' %}selected{% endif %}>Sold out</option>
+        <option value="available" {% if status == 'available' %}selected{% endif %}>Did not sell out</option>
+      </select>
+    </div>
+    <div class="cell">
+      <label class="cell__eyebrow" for="year">Year</label>
+      <select id="year" name="year"><option value="">All years</option>{% for y in years %}<option value="{{ y }}" {% if y|stringformat:'s' == year %}selected{% endif %}>{{ y }}</option>{% endfor %}</select>
+    </div>
+    <div class="cell">
+      <label class="cell__eyebrow" for="sort">Sort</label>
+      <select id="sort" name="sort">{% for v, l in sorts %}<option value="{{ v }}" {% if v == sort %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+    </div>
+    {% if view == "index" %}<input type="hidden" name="view" value="index">{% endif %}
+    <div class="cell cell--view">
+      <span class="cell__eyebrow" id="view-label">View</span>
+      <div class="toggle" role="group" aria-labelledby="view-label">
+        <a href="{{ grid_url }}" {% if view == 'grid' %}aria-current="true"{% endif %}>Grid</a>
+        <a href="{{ index_url }}" {% if view == 'index' %}aria-current="true"{% endif %}>Index</a>
+      </div>
+    </div>
+    <noscript><div class="cell"><button class="btn btn--solid" type="submit">Apply</button></div></noscript>
   </form>
 
-  <h2 class="sr-only" id="results-title">Results</h2>
-  <p class="quiet" role="status">{{ result_count }} drop{{ result_count|pluralize }}{% if filtered %} match · <a href="{% url 'catalogue:past_drops' %}">Clear search</a>{% endif %}</p>
+  <div class="archive__status" role="status">
+    <p><strong>{{ result_count }}</strong> drop{{ result_count|pluralize }}{% if chips %} matching{% endif %}</p>
+    {% if chips %}
+    <ul class="chips" aria-label="Active filters">
+      {% for label, url in chips %}<li><a href="{{ url }}">{{ label }}<span aria-hidden="true"> ×</span><span class="sr-only"> — remove this filter</span></a></li>{% endfor %}
+      <li><a class="chips__clear" href="{% url 'catalogue:past_drops' %}{% if view == 'index' %}?view=index{% endif %}">Clear all</a></li>
+    </ul>
+    {% endif %}
+  </div>
 
-  {% regroup page.object_list by release_at|date:"F Y" as months %}
-  {% for month in months %}
-  <section class="record-group">
-    <h2>{{ month.grouper }}</h2>
-    {% for release in month.list %}{% include "catalogue/partials/record.html" %}{% endfor %}
-  </section>
-  {% empty %}
-    <p class="empty">No past drops match that search.</p>
-  {% endfor %}
+  {% if view == "grid" %}
+  {# ── GRID: one hairline cell per drop ───────────────────────────────── #}
+  <div class="archive__grid">
+    {% regroup page.object_list by release_at.year as years_group %}
+    {% for yg in years_group %}
+      {% if sort == "new" or sort == "old" %}<h2 class="cell cell--year"><span>{{ yg.grouper }}</span><span class="cell__eyebrow">{{ yg.list|length }} on this page</span></h2>{% endif %}
+      {% for r in yg.list %}{% with image=r.lead_image %}
+      <article class="cell drop">
+        <a class="drop__link" href="{{ r.get_absolute_url }}">
+          <span class="drop__img">{% if image %}<img src="{{ image.image.url }}" alt="{{ image.alt_text }}" loading="lazy" decoding="async" {% if image.width %}width="{{ image.width }}" height="{{ image.height }}"{% endif %}>{% endif %}</span>
+          <span class="drop__strip"><em class="drop__title">{{ r.title }}</em><span class="drop__date">{% when r.release_at 'date' %}</span></span>
+          <span class="drop__strip drop__strip--meta"><span>{{ r.artist.name }}</span><span>{{ r|money }}{% if r.edition_size %} · ed. {{ r.edition_size }}{% endif %}</span></span>
+          <span class="drop__strip drop__strip--status">
+            <span class="drop__state drop__state--{% if r.sold_out %}sold{% else %}open{% endif %}">{% if r.sold_out %}Sold out{% if r.sold_out_after %} in {{ r.sold_out_after|duration_words }}{% endif %}{% elif r.is_just_dropped %}Not sold out yet{% else %}Did not sell out{% endif %}</span>
+          </span>
+        </a>
+        {% if r.resale %}<a class="drop__resale" href="{{ r.resale.get_absolute_url }}">Resale {{ r.resale.price_text }}<span class="sr-only">: {{ r.title }} on the DROP market</span></a>{% endif %}
+      </article>
+      {% endwith %}{% endfor %}
+    {% empty %}
+      <p class="cell cell--empty">No past drops match. <a href="{% url 'catalogue:past_drops' %}">Clear the search</a>.</p>
+    {% endfor %}
+  </div>
+  {% else %}
+  {# ── INDEX: a ruled, sortable table ─────────────────────────────────── #}
+  <div class="archive__table-wrap">
+    <table class="archive__table">
+      <caption class="sr-only">Past drops, {{ result_count }} results, sorted by {% for v, l in sorts %}{% if v == sort %}{{ l|lower }}{% endif %}{% endfor %}</caption>
+      <thead>
+        <tr>
+          <th scope="col" class="col-img"><span class="sr-only">Image</span></th>
+          <th scope="col" class="col-date" {% if sort == 'new' %}aria-sort="descending"{% elif sort == 'old' %}aria-sort="ascending"{% endif %}><a href="{% if sort == 'new' %}{{ sort_url.old }}{% else %}{{ sort_url.new }}{% endif %}">Date<span aria-hidden="true">{% if sort == 'new' %} ↓{% elif sort == 'old' %} ↑{% endif %}</span></a></th>
+          <th scope="col" class="col-work">Work</th>
+          <th scope="col" class="col-ed">Edition</th>
+          <th scope="col" class="col-price" {% if sort == 'price_hi' %}aria-sort="descending"{% elif sort == 'price_lo' %}aria-sort="ascending"{% endif %}><a href="{% if sort == 'price_hi' %}{{ sort_url.price_lo }}{% else %}{{ sort_url.price_hi }}{% endif %}">Original price<span aria-hidden="true">{% if sort == 'price_hi' %} ↓{% elif sort == 'price_lo' %} ↑{% endif %}</span></a></th>
+          <th scope="col" class="col-sold" {% if sort == 'fast' %}aria-sort="ascending"{% endif %}><a href="{{ sort_url.fast }}">Sold out<span aria-hidden="true">{% if sort == 'fast' %} ↑{% endif %}</span></a></th>
+          <th scope="col" class="col-links">Links</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in page.object_list %}{% with image=r.lead_image %}
+        <tr>
+          <td class="col-img">{% if image %}<img src="{{ image.image.url }}" alt="" loading="lazy" decoding="async">{% endif %}</td>
+          <td class="col-date">{% when r.release_at 'date' %}</td>
+          <td class="col-work"><a href="{{ r.get_absolute_url }}"><em>{{ r.title }}</em></a><span>{{ r.artist.name }}{% if r.presented_by %} · {{ r.presented_by.name }}{% endif %}</span><span class="col-work__date">{% when r.release_at 'date' %}</span></td>
+          <td class="col-ed">{% if r.edition_size %}{{ r.edition_size }}{% else %}Unique{% endif %}</td>
+          <td class="col-price">{{ r|money }}</td>
+          <td class="col-sold">{% if r.sold_out %}{% if r.sold_out_after %}{{ r.sold_out_after|duration_words }}{% else %}Yes{% endif %}{% elif r.is_just_dropped %}Not yet{% else %}No{% endif %}</td>
+          <td class="col-links">
+            {% if r.shop_url %}<a href="{{ r.shop_url }}" rel="noopener" target="_blank">Original<span aria-hidden="true"> ↗</span><span class="sr-only"> release of {{ r.title }} (opens in a new tab)</span></a>{% endif %}
+            {% if r.resale %}<a class="drop__resale drop__resale--inline" href="{{ r.resale.get_absolute_url }}">Resale {{ r.resale.price_text }}</a>{% endif %}
+          </td>
+        </tr>
+        {% endwith %}{% empty %}
+        <tr><td colspan="7" class="cell--empty">No past drops match. <a href="{% url 'catalogue:past_drops' %}?view=index">Clear the search</a>.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
 
   {% if page.has_other_pages %}
-  <nav class="pager" aria-label="Pages">
-    {% if page.has_previous %}<a class="btn" href="?{% if q %}q={{ q|urlencode }}&amp;{% endif %}format={{ fmt }}&amp;status={{ status }}&amp;page={{ page.previous_page_number }}">Newer</a>{% else %}<span></span>{% endif %}
-    <span class="counter">{{ page.number|pad2 }} / {{ page.paginator.num_pages|pad2 }}</span>
-    {% if page.has_next %}<a class="btn" href="?{% if q %}q={{ q|urlencode }}&amp;{% endif %}format={{ fmt }}&amp;status={{ status }}&amp;page={{ page.next_page_number }}">Older</a>{% else %}<span></span>{% endif %}
+  <nav class="archive__pager" aria-label="Pages">
+    <div class="cell">{% if page.has_previous %}<a href="{{ page_query }}&amp;page={{ page.previous_page_number }}">← Previous</a>{% endif %}</div>
+    <div class="cell cell--center"><span class="cell__eyebrow">Page {{ page.number }} of {{ page.paginator.num_pages }}</span></div>
+    <div class="cell cell--right">{% if page.has_next %}<a href="{{ page_query }}&amp;page={{ page.next_page_number }}">Next →</a>{% endif %}</div>
   </nav>
   {% endif %}
-</section>
+</div>
 {% endblock %}

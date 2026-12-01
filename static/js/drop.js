@@ -196,6 +196,17 @@
     }
   }
 
+  /* 11. Filters apply as soon as you choose (search applies on Enter) ---- */
+  document.querySelectorAll("form[data-autosubmit]").forEach((form) => {
+    // Keep addresses short and shareable: leave out empty filters and the default sort.
+    form.addEventListener("submit", () => {
+      form.querySelectorAll("input[name], select[name]").forEach((f) => {
+        if (!f.value || (f.name === "sort" && f.value === "new")) f.disabled = true;
+      });
+    });
+    form.querySelectorAll("select").forEach((sel) => sel.addEventListener("change", () => form.requestSubmit ? form.requestSubmit() : form.submit()));
+  });
+
   /* 6. Premiere slider: numbered, thin progress bar, pausable ------------ */
   document.querySelectorAll("[data-premiere]").forEach((root) => {
     const track = root.querySelector(".premiere__track");

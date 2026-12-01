@@ -125,12 +125,31 @@ def makers_index(request):
     })
 
 
+SORTS = {
+    "new": ("Newest first", ["-release_at"]),
+    "old": ("Oldest first", ["release_at"]),
+    "fast": ("Fastest to sell out", None),
+    "price_hi": ("Price, high to low", ["-price", "-release_at"]),
+    "price_lo": ("Price, low to high", ["price", "-release_at"]),
+}
+
+
 def past_drops(request):
+    """The record: every past drop, as a hairline grid or a sortable index."""
+    from django.db.models import DurationField, ExpressionWrapper, F
+
+    from market.models import Listing
+
     now = timezone.now()
-    qs = _releases().filter(release_at__lte=now)
+    base = _releases().filter(release_at__lte=now)
     q = request.GET.get("q", "").strip()
     fmt = request.GET.get("format", "")
     status = request.GET.get("status", "")
+    year = request.GET.get("year", "")
+    sort = request.GET.get("sort", "new") if request.GET.get("sort") in SORTS else "new"
+    view = "index" if request.GET.get("view") == "index" else "grid"
+
+    qs = base
     if q:
         qs = qs.filter(
             Q(title__icontains=q) | Q(artist__name__icontains=q)
@@ -142,17 +161,55 @@ def past_drops(request):
         qs = qs.filter(sold_out=True)
     elif status == "available":
         qs = qs.filter(sold_out=False)
-    qs = qs.order_by("-release_at")
-    page = Paginator(qs, 30).get_page(request.GET.get("page"))
+    if year.isdigit():
+        qs = qs.filter(release_at__year=int(year))
+    if sort == "fast":
+        qs = qs.filter(sold_out=True, sold_out_at__isnull=False).annotate(
+            took=ExpressionWrapper(F("sold_out_at") - F("release_at"), output_field=DurationField())
+        ).order_by("took")
+    else:
+        qs = qs.order_by(*SORTS[sort][1])
+
+    per_page = 60 if view == "index" else 24
+    page = Paginator(qs, per_page).get_page(request.GET.get("page"))
+    resale = {}
+    for listing in Listing.objects.public().filter(state="available", release__in=list(page.object_list)).order_by("asking_price"):
+        resale.setdefault(listing.release_id, listing)
+    for r in page.object_list:
+        r.resale = resale.get(r.pk)
+
+    params = {k: v for k, v in {"q": q, "format": fmt, "status": status, "year": year,
+                                "sort": sort if sort != "new" else "", "view": view if view != "grid" else ""}.items() if v}
+
+    def url_without(key, **extra):
+        keep = {k: v for k, v in params.items() if k != key}
+        keep.update({k: v for k, v in extra.items() if v})
+        from urllib.parse import urlencode
+        return "?" + urlencode(keep) if keep else "?"
+
+    chips = []
+    if q:
+        chips.append((f"“{q}”", url_without("q")))
+    if fmt:
+        chips.append((dict(Release.Format.choices).get(fmt, fmt), url_without("format")))
+    if status:
+        chips.append(({"sold_out": "Sold out", "available": "Did not sell out"}.get(status, status), url_without("status")))
+    if year:
+        chips.append((year, url_without("year")))
+
     return render(request, "catalogue/past_drops.html", {
         "page": page,
         "stats": record_stats(),
-        "q": q,
-        "fmt": fmt,
-        "status": status,
+        "q": q, "fmt": fmt, "status": status, "year": year, "sort": sort, "view": view,
         "formats": Release.Format.choices,
-        "filtered": bool(q or fmt or status),
+        "years": sorted({d.year for d in base.dates("release_at", "year")}, reverse=True),
+        "sorts": [(k, v[0]) for k, v in SORTS.items()],
+        "chips": chips,
         "result_count": qs.count(),
+        "grid_url": url_without("view"),
+        "index_url": url_without("view", view="index"),
+        "page_query": url_without("page"),
+        "sort_url": {k: url_without("sort", sort=k if k != "new" else "") for k in SORTS},
     })
 
 
