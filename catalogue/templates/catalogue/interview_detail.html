@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load drop %}
+{% block title %}{{ interview.title }} — DROP{% endblock %}
+{% block description %}{{ interview.standfirst }}{% endblock %}
+{% block header_tone %}dark{% endblock %}
+{% block content %}
+<header class="interview-feature grain" style="min-height:92svh">
+  {% if interview.hero %}<div class="interview-feature__img"><img src="{{ interview.hero.url }}" alt="{{ interview.hero_alt }}" fetchpriority="high"></div>{% endif %}
+  <div class="interview-feature__copy wrap">
+    <p class="kicker">In conversation · {{ interview.published_on|date:"j F Y" }}</p>
+    <h1 class="display" style="font-size:clamp(2.75rem,11vw,8rem); margin:1rem 0">{{ interview.title }}</h1>
+    <p class="standfirst">{{ interview.standfirst }}</p>
+  </div>
+</header>
+<article class="wrap">
+  <div class="qa">
+    {% for b in interview.blocks %}
+      {% if b.kind == "q" %}<h2 class="qa__q reveal">{{ b.text }}</h2>{% else %}<p class="qa__a">{{ b.text }}</p>{% endif %}
+    {% endfor %}
+    <p style="margin-top:3rem"><a class="btn btn--solid" href="{{ interview.maker.get_absolute_url }}">More on {{ interview.maker.name }}</a></p>
+  </div>
+</article>
+{% if releases %}
+<section class="section white" aria-labelledby="rel-title">
+  <div class="wrap">
+    <h2 class="kicker" id="rel-title">Releases by {{ interview.maker.name }}</h2>
+    <div class="mosaic" style="margin-top:1.5rem">{% for r in releases %}{% include "catalogue/partials/tile.html" with release=r image=r.lead_image show_when=True %}{% endfor %}</div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

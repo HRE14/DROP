@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load drop %}
+{% block title %}Following — DROP{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div class="wrap">
+    <p class="kicker">{{ user.display_name|default:user.email }}</p>
+    <h1 class="page-head__title display"><span>Follow</span><span class="outline">ing</span></h1>
+  </div>
+</header>
+<div class="wrap" style="padding-bottom:6rem">
+  <div class="release-grid" style="padding-top:0">
+    <section aria-labelledby="following-title">
+      <h2 class="kicker" id="following-title">{{ follows|length }} followed</h2>
+      {% if follows %}
+      <ul class="follow-list">
+        {% for f in follows %}
+        <li><a href="{{ f.maker.get_absolute_url }}">{{ f.maker.name }}</a>
+          <form method="post" action="{% url 'accounts:follow' f.maker.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}"><button class="btn" type="submit">Unfollow<span class="sr-only"> {{ f.maker.name }}</span></button></form></li>
+        {% endfor %}
+      </ul>
+      {% else %}<p class="empty">You're not following anyone yet. <a href="{% url 'catalogue:makers' %}">Find artists to follow</a>.</p>{% endif %}
+
+      <h2 class="kicker" style="margin-top:3rem">Coming up from people you follow</h2>
+      {% for r in upcoming %}
+        <p class="follow-list" style="padding-block:.75rem; margin:0"><a href="{{ r.get_absolute_url }}">{{ r.title }}</a><br><span class="quiet">{{ r.artist.name }} · goes live {% when r.release_at 'full' %}</span></p>
+      {% empty %}<p class="quiet">Nothing announced yet.</p>{% endfor %}
+    </section>
+
+    <section aria-labelledby="reminders-title">
+      <h2 class="kicker" id="reminders-title">Reminder emails</h2>
+      <form method="post" class="stack" style="display:grid; gap:1rem">
+        {% csrf_token %}
+        {% include "partials/field.html" with field=form.display_name %}
+        {% include "partials/field.html" with field=form.timezone %}
+        <fieldset class="field" style="border:0; padding:0; margin:0">
+          <legend>Email me before releases from people I follow</legend>
+          <label class="check">{{ form.remind_day_before }} A day before</label>
+          <label class="check">{{ form.remind_hour_before }} An hour before</label>
+          <label class="check">{{ form.reminders_paused }} Pause all reminder emails</label>
+        </fieldset>
+        <div><button class="btn btn--solid" type="submit">Save settings</button></div>
+      </form>
+      <form method="post" action="{% url 'accounts:sign_out' %}" style="margin-top:3rem">{% csrf_token %}<button class="btn" type="submit">Sign out</button></form>
+    </section>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Artists, galleries &amp; publishers — DROP{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div class="wrap">
+    <p class="kicker">Who we follow</p>
+    <h1 class="page-head__title display"><span>The</span> <span class="outline">artists</span></h1>
+    <nav aria-label="Filter by kind"><p class="links">
+      <a class="arrow-link" href="{% url 'catalogue:makers' %}" {% if not kind %}aria-current="page"{% endif %}>Everyone</a>
+      {% for v, l in kinds %}<a class="arrow-link" href="?kind={{ v }}" {% if kind == v %}aria-current="page"{% endif %}>{{ l }}s</a>{% endfor %}
+    </p></nav>
+  </div>
+</header>
+<section class="wrap" style="padding-bottom:6rem" aria-label="Directory">
+  <div class="mosaic">
+    {% for e in entries %}
+      <a class="tile reveal" href="{{ e.maker.get_absolute_url }}">
+        {% if e.image %}<span class="tile__img"><img src="{{ e.image.image.url }}" alt="{{ e.image.alt_text }}" loading="lazy" {% if e.image.width %}width="{{ e.image.width }}" height="{{ e.image.height }}"{% endif %}></span>{% endif %}
+        <span class="tile__credit"><strong>{{ e.maker.name }}</strong>{{ e.maker.get_kind_display }}{% if e.maker.location %}, {{ e.maker.location }}{% endif %}{% if e.release %}<br><span class="quiet">Image: {{ e.release.artist.name }}, <em>{{ e.release.title }}</em></span>{% endif %}</span>
+      </a>
+    {% empty %}<p class="empty">No one here yet.</p>{% endfor %}
+  </div>
+</section>
+{% endblock %}

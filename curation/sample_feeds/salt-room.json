@@ -1,0 +1,37 @@
+{
+  "_comment": "FICTIONAL sample feed in DROP's import format. Real feeds must come from sources whose terms allow it (official feeds, partner agreements).",
+  "source": {"name": "Salt Room release feed (sample)", "url": "https://saltroom.example/releases.json"},
+  "releases": [
+    {
+      "title": "Tidal Index",
+      "artist": "Petra Lowen",
+      "artist_location": "Leith",
+      "presented_by": "Salt Room",
+      "format": "print",
+      "medium": "Four-colour screenprint",
+      "dimensions": "50 × 70 cm",
+      "edition_size": 40,
+      "price": 220,
+      "currency": "GBP",
+      "release_at": "+10d 18:00",
+      "shop_name": "Salt Room",
+      "shop_url": "https://saltroom.example/shop/tidal-index",
+      "summary": "A chart of a year's tides, drawn as overlapping bands of colour.",
+      "source_url": "https://saltroom.example/releases/tidal-index",
+      "image_url": "https://saltroom.example/images/tidal-index.jpg"
+    },
+    {
+      "title": "Grey Week",
+      "artist": "Sorrel Quist",
+      "presented_by": "Salt Room",
+      "format": "print",
+      "edition_size": 60,
+      "price": 160,
+      "currency": "GBP",
+      "release_at": "+14d 10:00",
+      "shop_name": "Salt Room",
+      "shop_url": "https://saltroom.example/shop/grey-week",
+      "source_url": "https://saltroom.example/releases/grey-week"
+    }
+  ]
+}

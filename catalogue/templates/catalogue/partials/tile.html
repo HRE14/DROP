@@ -1,0 +1,9 @@
+{% load drop %}{# A mosaic tile: image with the artist credit underneath (always). #}
+<a class="tile reveal" href="{{ release.get_absolute_url }}" style="--delay: {{ delay|default:'0' }}s">
+  {% if image %}<span class="tile__img"><img src="{{ image.image.url }}" alt="{{ image.alt_text }}" loading="lazy" decoding="async" {% if image.width %}width="{{ image.width }}" height="{{ image.height }}"{% endif %}></span>{% endif %}
+  <span class="tile__credit">
+    <strong>{{ release.artist.name }}</strong>
+    <em>{{ release.title }}</em>{% if release.edition_size %}, edition of {{ release.edition_size }}{% endif %}
+    {% if show_when %}<br><span class="quiet">{% if release.is_upcoming %}Goes live {% when release.release_at 'day' %}{% elif release.sold_out %}Sold out{% if release.sold_out_after %} in {{ release.sold_out_after|duration_words }}{% endif %}{% else %}Released {% when release.release_at 'day' %}{% endif %}</span>{% endif %}
+  </span>
+</a>

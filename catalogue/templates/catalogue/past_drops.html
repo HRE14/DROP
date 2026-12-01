@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% load drop %}
+{% block title %}Past drops — the DROP record{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div class="wrap">
+    <p class="kicker">The record</p>
+    <h1 class="page-head__title display"><span>Past</span> <span class="outline">drops</span></h1>
+    <p class="standfirst">What was released, when, for how much — and how fast it went.</p>
+    <div class="figures figures--4" style="margin-top:3rem">
+      <p class="figure"><span class="figure__num">{{ stats.total }}</span><span class="figure__label">Drops recorded</span></p>
+      <p class="figure"><span class="figure__num">{{ stats.sold_out_pct }}<small>%</small></span><span class="figure__label">Sold out</span></p>
+      <p class="figure"><span class="figure__num">{% if stats.fastest %}{{ stats.fastest|duration_words }}{% else %}—{% endif %}</span><span class="figure__label">Fastest sell-out</span></p>
+      <p class="figure"><span class="figure__num">{% if stats.median %}{{ stats.median|duration_words }}{% else %}—{% endif %}</span><span class="figure__label">Typical sell-out</span></p>
+    </div>
+  </div>
+</header>
+
+<section class="wrap" aria-labelledby="results-title" style="padding-bottom:6rem">
+  <form class="filters" method="get" role="search" aria-label="Search past drops">
+    <div class="field"><label for="q">Search artist, title, gallery or medium</label><input id="q" name="q" type="search" value="{{ q }}"></div>
+    <div class="field"><label for="format">Format</label>
+      <select id="format" name="format"><option value="">All formats</option>{% for v, l in formats %}<option value="{{ v }}" {% if v == fmt %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="status">Status</label>
+      <select id="status" name="status"><option value="">Any</option><option value="sold_out" {% if status == 'sold_out' %}selected{% endif %}>Sold out</option><option value="available" {% if status == 'available' %}selected{% endif %}>Did not sell out</option></select></div>
+    <button class="btn btn--solid" type="submit">Search</button>
+  </form>
+
+  <h2 class="sr-only" id="results-title">Results</h2>
+  <p class="quiet" role="status">{{ result_count }} drop{{ result_count|pluralize }}{% if filtered %} match · <a href="{% url 'catalogue:past_drops' %}">Clear search</a>{% endif %}</p>
+
+  {% regroup page.object_list by release_at|date:"F Y" as months %}
+  {% for month in months %}
+  <section class="record-group">
+    <h2>{{ month.grouper }}</h2>
+    {% for release in month.list %}{% include "catalogue/partials/record.html" %}{% endfor %}
+  </section>
+  {% empty %}
+    <p class="empty">No past drops match that search.</p>
+  {% endfor %}
+
+  {% if page.has_other_pages %}
+  <nav class="pager" aria-label="Pages">
+    {% if page.has_previous %}<a class="btn" href="?{% if q %}q={{ q|urlencode }}&amp;{% endif %}format={{ fmt }}&amp;status={{ status }}&amp;page={{ page.previous_page_number }}">Newer</a>{% else %}<span></span>{% endif %}
+    <span class="counter">{{ page.number|pad2 }} / {{ page.paginator.num_pages|pad2 }}</span>
+    {% if page.has_next %}<a class="btn" href="?{% if q %}q={{ q|urlencode }}&amp;{% endif %}format={{ fmt }}&amp;status={{ status }}&amp;page={{ page.next_page_number }}">Older</a>{% else %}<span></span>{% endif %}
+  </nav>
+  {% endif %}
+</section>
+{% endblock %}

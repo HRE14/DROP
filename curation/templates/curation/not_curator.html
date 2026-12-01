@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="wrap"><div class="panel">
+  <h1 class="display">Curators <span class="outline">only</span></h1>
+  <p class="standfirst">You're signed in as {{ user.email }}, which can't use the curation desk.</p>
+  <p><a class="btn" href="{% url 'catalogue:home' %}">Back to DROP</a></p>
+</div></div>
+{% endblock %}

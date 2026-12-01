@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load drop %}
+{% block title %}Interviews — DROP{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div class="wrap">
+    <p class="kicker">In conversation</p>
+    <h1 class="page-head__title display"><span>Inter</span><span class="outline">views</span></h1>
+  </div>
+</header>
+<section class="wrap" style="padding-bottom:6rem" aria-label="All interviews">
+  <ol class="steps" style="grid-template-columns:1fr">
+    {% for i in interviews %}
+    <li class="step reveal" style="grid-template-columns:3.5rem 1fr">
+      <span class="counter">{{ forloop.counter|pad2 }}</span>
+      <div>
+        <p class="kicker">{{ i.maker.name }} · {{ i.published_on|date:"j M Y" }}</p>
+        <h2 class="step__title"><a href="{{ i.get_absolute_url }}">{{ i.title }}</a></h2>
+        <p>{{ i.standfirst }}</p>
+      </div>
+    </li>
+    {% empty %}<li class="empty">Interviews are on their way.</li>{% endfor %}
+  </ol>
+</section>
+{% endblock %}

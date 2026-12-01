@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% load drop %}
+{% block title %}{{ release.title }} by {{ release.artist.name }} — DROP{% endblock %}
+{% block description %}{{ release.summary|default:release.title }}{% endblock %}
+{% block content %}
+{% with parts=release.artist.name|split_name %}
+
+<section class="stage" aria-label="Artwork">
+  {% if lead %}
+  <figure class="stage__frame mb-0" style="margin:0">
+    <img src="{{ lead.image.url }}" alt="{{ lead.alt_text }}" {% if lead.width %}width="{{ lead.width }}" height="{{ lead.height }}"{% endif %} fetchpriority="high" style="view-transition-name: art-{{ release.pk }}">
+  </figure>
+  <p class="stage__credit">{{ release.artist.name }}, <em class="serif">{{ release.title }}</em>{% if release.dimensions %} · {{ release.dimensions }}{% endif %}{% if lead.credit %} · Photo: {{ lead.credit }}{% endif %}</p>
+  {% endif %}
+</section>
+
+<div class="wrap">
+  <header class="release-head">
+    <p class="kicker">{{ release.get_format_display }}{% if release.presented_by %} · {{ release.presented_by.get_kind_display }}: {{ release.presented_by.name }}{% endif %}</p>
+    <h1 class="release-head__title display" data-letters>{{ release.title }}</h1>
+    <p class="release-head__artist"><a href="{{ release.artist.get_absolute_url }}">{{ parts|first_item }} <span class="outline">{{ parts|second_item }}</span></a></p>
+  </header>
+
+  <div class="release-grid">
+    <div>
+      <div class="status-line">
+        {% if release.stage == "upcoming" %}
+          <span class="status status--upcoming">Upcoming</span>
+        {% elif release.stage == "sold_out" %}
+          <span class="status status--sold_out">Sold out{% if release.sold_out_after %} in {{ release.sold_out_after|duration_words }}{% endif %}</span>
+        {% else %}
+          <span class="status status--on_sale">Released · check availability</span>
+        {% endif %}
+      </div>
+
+      <div class="figures">
+        <p class="figure"><span class="figure__num">{% when release.release_at 'day' %}</span><span class="figure__label">{% if release.is_upcoming %}Goes live at {% else %}Released at {% endif %}{% when release.release_at 'time' %}</span></p>
+        <p class="figure"><span class="figure__num">{% if release.edition_size %}{{ release.edition_size }}{% else %}1/1{% endif %}</span><span class="figure__label">{% if release.edition_size %}Edition size{% if release.edition_note %} · {{ release.edition_note }}{% endif %}{% else %}Unique work{% endif %}</span></p>
+      </div>
+      <p class="price-line">Original price {{ release|money }}{% if release.price_note and release.price is not None %} · {{ release.price_note }}{% endif %}{% if release.shop_name %} · sold by {{ release.shop_name }}{% endif %}</p>
+
+      <div class="actions">
+        {% if release.shop_url %}
+          {% if release.is_upcoming %}
+            <a class="btn" href="{{ release.shop_url }}" rel="noopener" target="_blank">Seller's page<span class="ext" aria-hidden="true"></span><span class="sr-only"> (opens in a new tab)</span></a>
+          {% else %}
+            <a class="btn btn--solid" href="{{ release.shop_url }}" rel="noopener" target="_blank">{% if release.sold_out %}Original release{% else %}Buy from the seller{% endif %}<span class="ext" aria-hidden="true"></span><span class="sr-only"> (opens in a new tab)</span></a>
+          {% endif %}
+        {% endif %}
+        {% with maker=release.artist %}{% if maker.pk in following %}{% include "partials/follow_button.html" with is_following=True %}{% else %}{% include "partials/follow_button.html" with is_following=False %}{% endif %}{% endwith %}
+      </div>
+      {% if release.is_upcoming %}
+        <p class="quiet">Follow {{ release.artist.name }} and we'll email you before this goes live. DROP doesn't sell anything — you buy directly from {{ release.shop_name|default:"the seller" }}.</p>
+      {% endif %}
+    </div>
+
+    <div>
+      {% if release.summary %}<p class="standfirst">{{ release.summary }}</p>{% endif %}
+      {% if release.description %}<div class="prose">{{ release.description|linebreaks }}</div>{% endif %}
+      <details class="more">
+        <summary>Full details</summary>
+        <dl class="spec">
+          {% if release.medium %}<dt>Medium</dt><dd>{{ release.medium }}</dd>{% endif %}
+          {% if release.dimensions %}<dt>Size</dt><dd>{{ release.dimensions }}</dd>{% endif %}
+          <dt>Edition</dt><dd>{% if release.edition_size %}{{ release.edition_size }}{% if release.edition_note %} ({{ release.edition_note }}){% endif %}{% else %}Unique{% endif %}</dd>
+          <dt>Release</dt><dd>{% when release.release_at 'full' %}</dd>
+          <dt>Original price</dt><dd>{{ release|money }}{% if release.price_note and release.price is not None %} · {{ release.price_note }}{% endif %}</dd>
+          {% if release.presented_by %}<dt>{{ release.presented_by.get_kind_display }}</dt><dd><a href="{{ release.presented_by.get_absolute_url }}">{{ release.presented_by.name }}</a></dd>{% endif %}
+          {% if release.shop_name %}<dt>Sold by</dt><dd>{{ release.shop_name }}</dd>{% endif %}
+          {% if release.sold_out %}<dt>Sold out</dt><dd>{% if release.sold_out_after %}In {{ release.sold_out_after|duration_words }}{% else %}Yes{% endif %}</dd>{% endif %}
+          {% if release.source_name %}<dt>Source</dt><dd>{% if release.source_url %}<a href="{{ release.source_url }}" rel="noopener">{{ release.source_name }}</a>{% else %}{{ release.source_name }}{% endif %}{% if release.collected_at %}, collected {% when release.collected_at 'date' %}{% endif %}</dd>{% endif %}
+        </dl>
+      </details>
+    </div>
+  </div>
+</div>
+
+{% if images|length > 1 %}
+<section class="white" aria-labelledby="gallery-title">
+  <div class="wrap gallery">
+    <h2 class="sr-only" id="gallery-title">More images</h2>
+    {% for img in images %}{% if not forloop.first %}
+    <figure class="gallery__item reveal" style="margin:0">
+      <img src="{{ img.image.url }}" alt="{{ img.alt_text }}" loading="lazy" decoding="async" {% if img.width %}width="{{ img.width }}" height="{{ img.height }}"{% endif %}>
+      <figcaption class="gallery__caption"><span>{{ release.artist.name }}, <em class="serif">{{ release.title }}</em>{% if img.caption %} — {{ img.caption }}{% endif %}{% if img.credit %} · Photo: {{ img.credit }}{% endif %}</span><span class="counter">{{ forloop.counter|pad2 }} / {{ images|length|pad2 }}</span></figcaption>
+    </figure>
+    {% endif %}{% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section class="section dark grain" aria-labelledby="artist-title">
+  <div class="wrap" style="position:relative; z-index:4">
+    <p class="kicker reveal">The artist</p>
+    <h2 class="maker-name display reveal" id="artist-title" style="font-size:clamp(3rem,13vw,8rem)"><span>{{ parts|first_item }}</span> <span class="outline">{{ parts|second_item }}</span></h2>
+    {% if release.artist.short_bio %}<p class="standfirst reveal">{{ release.artist.short_bio }}</p>{% endif %}
+    <p class="reveal"><a class="btn" href="{{ release.artist.get_absolute_url }}">About {{ release.artist.name }}</a></p>
+    {% if more %}
+      <h3 class="kicker" style="margin-top:4rem">More from {{ release.artist.name }}</h3>
+      <div class="mosaic" style="margin-top:1.5rem">
+        {% for r in more %}{% include "catalogue/partials/tile.html" with release=r image=r.lead_image show_when=True %}{% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endwith %}
+{% endblock %}

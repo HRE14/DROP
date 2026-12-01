@@ -1,0 +1,22 @@
+{% load drop %}{# One numbered release in a sequence: large image, editorial caption. #}
+{% with image=release.lead_image %}
+<article class="feature">
+  <a class="feature__media reveal" href="{{ release.get_absolute_url }}" tabindex="-1" aria-hidden="true">
+    {% if image %}<img src="{{ image.image.url }}" alt="" loading="lazy" decoding="async" {% if image.width %}width="{{ image.width }}" height="{{ image.height }}"{% endif %} style="view-transition-name: art-{{ release.pk }}">{% endif %}
+  </a>
+  <div class="feature__body reveal" style="--delay: .1s">
+    <p class="feature__count counter"><span>{{ number|pad2 }} / {{ total|pad2 }}</span><span>{{ release.get_format_display }}</span></p>
+    <h3 class="feature__title display"><a href="{{ release.get_absolute_url }}">{{ release.title }}</a></h3>
+    {% with parts=release.artist.name|split_name %}
+    <p class="feature__artist"><a href="{{ release.artist.get_absolute_url }}">{{ parts|first_item }} <span class="outline">{{ parts|second_item }}</span></a></p>
+    {% endwith %}
+    {% if image %}<p class="sr-only">Image: {{ image.alt_text }}</p>{% endif %}
+    <div class="figures">
+      <p class="figure"><span class="figure__num">{% when release.release_at 'day' %}</span><span class="figure__label">{% if release.is_upcoming %}Goes live, {% when release.release_at 'time' %}{% else %}Released{% endif %}</span></p>
+      <p class="figure"><span class="figure__num">{% if release.edition_size %}{{ release.edition_size }}{% else %}1/1{% endif %}</span><span class="figure__label">{% if release.edition_size %}Edition size{% else %}Unique work{% endif %}</span></p>
+    </div>
+    {% if release.summary %}<p class="feature__summary">{{ release.summary }}</p>{% endif %}
+    <p class="price-line">{{ release|money }}{% if release.presented_by %} · {{ release.presented_by.name }}{% endif %}</p>
+  </div>
+</article>
+{% endwith %}

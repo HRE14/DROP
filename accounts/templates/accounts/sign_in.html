@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Sign in — DROP{% endblock %}
+{% block content %}
+<div class="wrap"><div class="panel">
+  <p class="kicker">Follow &amp; reminders</p>
+  <h1 class="display">Sign <span class="outline">in</span></h1>
+  <p class="standfirst">No password. Enter your email and we'll send you a link that signs you in.</p>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <input type="hidden" name="tz" value="">
+    {% include "partials/field.html" with field=form.email %}
+    <button class="btn btn--solid" type="submit">Email me a sign-in link</button>
+  </form>
+  <p class="quiet" style="margin-top:2rem">New to DROP? The same link creates your account. We only email you about releases from people you follow, and you can pause that at any time.</p>
+</div></div>
+{% endblock %}

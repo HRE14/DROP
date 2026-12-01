@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% load drop %}
+{% block title %}{{ maker.name }} — DROP{% endblock %}
+{% block description %}{{ maker.short_bio }}{% endblock %}
+{% block header_tone %}dark{% endblock %}
+{% block content %}
+{% with parts=maker.name|split_name %}
+<section class="maker-hero dark grain" aria-labelledby="maker-title">
+  {% if hero %}<div class="maker-hero__bg" aria-hidden="true"><img src="{{ hero.image.url }}" alt=""></div>{% endif %}
+  <div class="wrap">
+    <p class="kicker reveal">{{ maker.get_kind_display }}{% if maker.location %} · {{ maker.location }}{% endif %}</p>
+    <h1 class="maker-name display reveal" id="maker-title"><span>{{ parts|first_item }}</span> <span class="outline">{{ parts|second_item }}</span></h1>
+    <div class="maker-hero__meta">
+      {% if maker.short_bio %}<p class="standfirst reveal mb-0">{{ maker.short_bio }}</p>{% endif %}
+      <div class="reveal">{% include "partials/follow_button.html" %}</div>
+    </div>
+  </div>
+</section>
+
+{% if maker.bio or maker.website or maker.instagram %}
+<section class="section white" aria-label="About {{ maker.name }}">
+  <div class="wrap">
+    {% if maker.bio %}
+    <details class="more" style="max-width:40rem; margin-top:0">
+      <summary>Read more about {{ maker.name }}</summary>
+      <div class="prose">{{ maker.bio|linebreaks }}</div>
+    </details>
+    {% endif %}
+    <p class="links" style="margin-top:1.5rem">
+      {% if maker.website %}<a class="arrow-link" href="{{ maker.website }}" rel="noopener" target="_blank">Website<span class="ext" aria-hidden="true"></span><span class="sr-only"> (opens in a new tab)</span></a>{% endif %}
+      {% if maker.instagram %}<a class="arrow-link" href="https://instagram.com/{{ maker.instagram }}" rel="noopener" target="_blank">Instagram @{{ maker.instagram }}<span class="ext" aria-hidden="true"></span><span class="sr-only"> (opens in a new tab)</span></a>{% endif %}
+    </p>
+  </div>
+</section>
+{% endif %}
+
+<section class="section" aria-labelledby="current-title">
+  <div class="wrap">
+    <header class="section-head">
+      <h2 class="section-head__title display reveal" id="current-title" style="font-size:clamp(2.75rem,12vw,7rem)"><span>Now &amp;</span> <span class="outline">next</span></h2>
+    </header>
+    {% if current %}
+      <div class="sequence">{% for release in current %}{% include "catalogue/partials/feature.html" with number=forloop.counter total=current|length %}{% endfor %}</div>
+    {% else %}
+      <p class="empty">Nothing announced right now. Follow {{ maker.name }} and we'll email you when there is.</p>
+    {% endif %}
+  </div>
+</section>
+
+{% if interviews %}
+<section class="section dark grain" aria-labelledby="int-title">
+  <div class="wrap" style="position:relative; z-index:4">
+    <h2 class="kicker" id="int-title">Interview</h2>
+    {% for i in interviews %}<p class="pull-quote reveal">{{ i.pull_quote|default:i.standfirst }}</p><p><a class="btn" href="{{ i.get_absolute_url }}">Read: {{ i.title }}</a></p>{% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if past %}
+<section class="section white" aria-labelledby="past-title">
+  <div class="wrap">
+    <header class="section-head">
+      <h2 class="section-head__title display reveal" id="past-title" style="font-size:clamp(2.75rem,12vw,7rem)"><span>Past</span> <span class="outline">drops</span></h2>
+      <p class="section-head__aside">{{ past|length }} recorded release{{ past|length|pluralize }}.</p>
+    </header>
+    {% for release in past %}{% include "catalogue/partials/record.html" %}{% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endwith %}
+{% endblock %}

@@ -1,0 +1,10 @@
+<div style="font-family:Helvetica,Arial,sans-serif;color:#14100f;max-width:560px">
+  <p style="font-size:28px;font-weight:800;letter-spacing:-1px;margin:0 0 24px">DROP</p>
+  <p style="font-size:13px;letter-spacing:1px;text-transform:uppercase;margin:0">Reminder · goes live {{ when_text }}</p>
+  {% if image_url %}<img src="{{ image_url }}" alt="{{ image_alt }}" width="560" style="width:100%;height:auto;margin:16px 0">{% endif %}
+  <h1 style="font-size:32px;line-height:1;text-transform:uppercase;letter-spacing:-1px;margin:16px 0 8px">{{ release.title }}</h1>
+  <p style="font-size:18px;margin:0 0 16px">{{ release.artist.name }}</p>
+  <p style="font-size:15px;line-height:1.5">{% if release.edition_size %}Edition of {{ release.edition_size }}. {% endif %}Original price {{ price }}.</p>
+  <p><a href="{{ release_link }}" style="display:inline-block;background:#14100f;color:#f4f1ea;padding:14px 24px;border-radius:999px;text-decoration:none;font-size:14px;letter-spacing:1px;text-transform:uppercase">See the release</a></p>
+  <p style="font-size:13px;color:#5b544e">You're getting this because you follow {{ followed_names }} on DROP. <a href="{{ pause_link }}" style="color:#5b544e">Pause reminder emails</a>.</p>
+</div>

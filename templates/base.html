@@ -1,0 +1,88 @@
+{% load static %}<!doctype html>
+<html lang="en-GB" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{% block title %}DROP — new art releases, curated{% endblock %}</title>
+  <meta name="description" content="{% block description %}DROP is a curated, editorial guide to new art releases, limited editions and collectible objects — and a record of every drop. Not a shop: we send you straight to the seller.{% endblock %}">
+  <meta name="theme-color" content="#14100f">
+  <script>
+    // Runs before the page paints, so there is no flash and no loading screen.
+    document.documentElement.classList.replace("no-js", "js");
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("motion");
+  </script>
+  <link rel="stylesheet" href="{% static 'css/drop.css' %}">
+  <script src="{% static 'js/drop.js' %}" defer></script>
+  {% block head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}" data-header="{% block header_tone %}light{% endblock %}">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header" id="site-header">
+    <a class="wordmark" href="{% url 'catalogue:home' %}" aria-label="DROP, home">DROP</a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="{% url 'catalogue:home' %}#coming-up" {% if request.resolver_match.url_name == 'home' %}aria-current="page"{% endif %}>Releases</a></li>
+        <li><a href="{% url 'catalogue:past_drops' %}" {% if request.resolver_match.url_name == 'past_drops' %}aria-current="page"{% endif %}>Past drops</a></li>
+        <li><a href="{% url 'catalogue:makers' %}" {% if request.resolver_match.url_name == 'makers' %}aria-current="page"{% endif %}>Artists</a></li>
+        <li><a href="{% url 'catalogue:interviews' %}" {% if 'interview' in request.resolver_match.url_name %}aria-current="page"{% endif %}>Interviews</a></li>
+        <li>{% if user.is_authenticated %}<a href="{% url 'accounts:account' %}">Following</a>{% else %}<a href="{% url 'accounts:sign_in' %}">Sign in</a>{% endif %}</li>
+      </ul>
+    </nav>
+    <button class="menu-button" type="button" aria-haspopup="dialog" aria-controls="menu" data-menu-open>
+      <span>Menu</span>
+    </button>
+  </header>
+
+  <dialog class="menu grain" id="menu" aria-label="Menu">
+    <div class="menu__inner">
+      <div class="menu__top">
+        <a class="wordmark" href="{% url 'catalogue:home' %}">DROP</a>
+        <form method="dialog"><button class="menu-button menu-button--close" type="submit"><span>Close</span></button></form>
+      </div>
+      <nav aria-label="Menu">
+        <ol class="menu__list">
+          <li><a href="{% url 'catalogue:home' %}#coming-up"><span class="menu__num" aria-hidden="true">01</span> Releases</a></li>
+          <li><a href="{% url 'catalogue:past_drops' %}"><span class="menu__num" aria-hidden="true">02</span> Past drops</a></li>
+          <li><a href="{% url 'catalogue:makers' %}"><span class="menu__num" aria-hidden="true">03</span> Artists</a></li>
+          <li><a href="{% url 'catalogue:interviews' %}"><span class="menu__num" aria-hidden="true">04</span> Interviews</a></li>
+          <li><a href="{% url 'catalogue:about' %}"><span class="menu__num" aria-hidden="true">05</span> About</a></li>
+        </ol>
+      </nav>
+      <p class="menu__foot">
+        {% if user.is_authenticated %}
+          <a href="{% url 'accounts:account' %}">Following &amp; reminders</a>
+        {% else %}
+          <a href="{% url 'accounts:sign_in' %}">Sign in to follow artists</a>
+        {% endif %}
+      </p>
+    </div>
+  </dialog>
+
+  {% if messages %}
+    <div class="notices" role="status">
+      {% for message in messages %}<p class="notice notice--{{ message.tags }}">{{ message }}</p>{% endfor %}
+    </div>
+  {% endif %}
+
+  <main id="main" tabindex="-1">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer grain">
+    <div class="wrap">
+      <p class="site-footer__line display">Every release worth knowing.<br><span class="outline">Every drop remembered.</span></p>
+      <div class="site-footer__cols">
+        <p>DROP is a curated guide, not a shop. Every release is chosen by hand, and you always buy directly from the artist, gallery or publisher.</p>
+        <ul>
+          <li><a href="{% url 'catalogue:past_drops' %}">Past drops</a></li>
+          <li><a href="{% url 'catalogue:makers' %}">Artists, galleries &amp; publishers</a></li>
+          <li><a href="{% url 'catalogue:interviews' %}">Interviews</a></li>
+          <li><a href="{% url 'catalogue:about' %}">About DROP</a></li>
+        </ul>
+      </div>
+      <p class="site-footer__small">Times are shown in your own time zone.{% if SHOW_SAMPLE_NOTE %} Sample content: all artists, galleries and releases here are fictional.{% endif %}</p>
+    </div>
+  </footer>
+</body>
+</html>

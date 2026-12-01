@@ -1,0 +1,8 @@
+{# Follow / unfollow. Works without JavaScript. #}
+<form method="post" action="{% url 'accounts:follow' maker.pk %}">
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+  <button class="btn {% if not is_following %}btn--solid{% endif %}" type="submit" aria-pressed="{% if is_following %}true{% else %}false{% endif %}">
+    {% if is_following %}Following {{ maker.name }}{% else %}Follow {{ maker.name }}{% endif %}
+  </button>
+</form>

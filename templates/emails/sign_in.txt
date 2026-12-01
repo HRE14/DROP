@@ -1,0 +1,7 @@
+Sign in to DROP
+
+Use this link to sign in. It works once, for {{ minutes }} minutes:
+
+{{ link }}
+
+If you didn't ask for this, you can ignore this email.

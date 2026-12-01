@@ -1,0 +1,8 @@
+{{ release.title }} by {{ release.artist.name }} goes live {{ when_text }}.
+{% if release.edition_size %}Edition of {{ release.edition_size }}. {% endif %}Original price {{ price }}.
+
+See it on DROP: {{ release_link }}
+Where it's sold{% if release.shop_name %} ({{ release.shop_name }}){% endif %}: {{ release.shop_url }}
+
+You're getting this because you follow {{ followed_names }} on DROP.
+Pause reminder emails: {{ pause_link }}

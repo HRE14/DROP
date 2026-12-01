@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Check your email — DROP{% endblock %}
+{% block content %}
+<div class="wrap"><div class="panel">
+  <p class="kicker">Almost there</p>
+  <h1 class="display">Check your <span class="outline">email</span></h1>
+  <p class="standfirst">If {{ email|default:"that address" }} can sign in, a link is on its way. It works once, for 20 minutes.</p>
+  <p class="quiet">Nothing arrived? Check your spam folder, or <a href="{% url 'accounts:sign_in' %}">try again</a>.</p>
+</div></div>
+{% endblock %}

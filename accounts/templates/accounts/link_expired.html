@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Link expired — DROP{% endblock %}
+{% block content %}
+<div class="wrap"><div class="panel">
+  <p class="kicker">Sign in</p>
+  <h1 class="display">Link <span class="outline">expired</span></h1>
+  <p class="standfirst">That sign-in link has already been used or is too old.</p>
+  <p><a class="btn btn--solid" href="{% url 'accounts:sign_in' %}">Send a new link</a></p>
+</div></div>
+{% endblock %}

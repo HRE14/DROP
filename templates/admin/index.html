@@ -1,0 +1,36 @@
+{% extends "admin/index.html" %}
+{% block content %}
+{% if queue %}
+<div class="module" style="margin-bottom:2rem">
+  <h2>Waiting for review ({{ queue.count }})</h2>
+  {% if queue.count == 0 %}
+    <p style="padding:1rem">Nothing waiting. Everything has been reviewed.</p>
+  {% else %}
+  <table style="width:100%">
+    <thead><tr><th>Item</th><th>Type</th><th>Came from</th><th>Ready to publish?</th></tr></thead>
+    <tbody>
+    {% for r in queue.releases %}
+      <tr>
+        <td><a href="{% url 'admin:catalogue_release_change' r.pk %}">{{ r.title }}</a> — {{ r.artist.name }}<br><small>Goes live {{ r.release_at|date:"j M Y, H:i" }} UTC</small></td>
+        <td>Release</td>
+        <td>{% if r.origin == "imported" %}{{ r.source_name|default:"Import" }}{% if r.collected_at %}<br><small>collected {{ r.collected_at|date:"j M Y" }}</small>{% endif %}{% else %}Added by hand{% endif %}</td>
+        <td>{% with p=r.publish_problems %}{% if p %}<ul style="margin:0;padding-left:1em">{% for x in p %}<li>{{ x }}</li>{% endfor %}</ul>{% else %}Ready{% endif %}{% endwith %}</td>
+      </tr>
+    {% endfor %}
+    {% for m in queue.makers %}
+      <tr><td><a href="{% url 'admin:catalogue_maker_change' m.pk %}">{{ m.name }}</a></td><td>{{ m.get_kind_display }}</td>
+        <td>{% if m.origin == "imported" %}{{ m.source_name|default:"Import" }}{% else %}Added by hand{% endif %}</td>
+        <td>{% with p=m.publish_problems %}{% if p %}{{ p|join:" " }}{% else %}Ready{% endif %}{% endwith %}</td></tr>
+    {% endfor %}
+    {% for i in queue.interviews %}
+      <tr><td><a href="{% url 'admin:catalogue_interview_change' i.pk %}">{{ i.title }}</a></td><td>Interview</td><td>Added by hand</td>
+        <td>{% with p=i.publish_problems %}{% if p %}{{ p|join:" " }}{% else %}Ready{% endif %}{% endwith %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p style="padding:.75rem 1rem 0"><small>Open an item to check and edit it, then set its status to “Approved” — or tick items in a list and choose “Approve” from the actions menu. Every image needs a description before anything can go live.</small></p>
+  {% endif %}
+</div>
+{% endif %}
+{{ block.super }}
+{% endblock %}

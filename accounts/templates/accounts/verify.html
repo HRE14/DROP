@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Confirm sign in — DROP{% endblock %}
+{% block content %}
+<div class="wrap"><div class="panel">
+  <p class="kicker">One more step</p>
+  <h1 class="display">Welcome <span class="outline">back</span></h1>
+  <p class="standfirst">Sign in as {{ email }}?</p>
+  <form method="post">{% csrf_token %}<button class="btn btn--solid" type="submit">Sign in</button></form>
+</div></div>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Pause reminders — DROP{% endblock %}
+{% block content %}
+<div class="wrap"><div class="panel">
+  <p class="kicker">Reminders</p>
+  {% if done %}
+    <h1 class="display">Paused</h1>
+    <p class="standfirst">We won't send reminder emails to {{ email }}. You can turn them back on from your account.</p>
+  {% else %}
+    <h1 class="display">Pause <span class="outline">reminders?</span></h1>
+    <p class="standfirst">Stop all reminder emails to {{ email }}.</p>
+    <form method="post">{% csrf_token %}<button class="btn btn--solid" type="submit">Pause reminders</button></form>
+  {% endif %}
+</div></div>
+{% endblock %}
