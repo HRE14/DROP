@@ -1372,3 +1372,6 @@ body.home .site-footer { border-top: 1px solid rgba(230, 220, 198, 0.18); }
 @media (max-width: 30em) { .preview-ribbon { white-space: normal; text-align: center; width: calc(100% - 2rem); } }
 
 .static-note { font: italic 400 1rem/1.4 var(--serif); color: inherit; opacity: 0.85; margin: 0.5rem 0 0; }
+
+/* The giant "Market" shows the whole word, edge to edge. */
+.giant { font-size: 25.5vw; text-transform: none; letter-spacing: -0.055em; margin-left: -0.03em; }
