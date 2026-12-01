@@ -16,6 +16,6 @@
     <li class="step reveal"><span class="counter">03</span><div><h2 class="step__title">Set your price</h2><p>We show you the original price and other asks beside yours. Choose whether to accept offers.</p></div></li>
     <li class="step reveal"><span class="counter">04</span><div><h2 class="step__title">We check, then it's live</h2><p>Every listing is reviewed by DROP before collectors see it. When it sells, you're paid securely to your bank account.</p></div></li>
   </ol>
-  <p style="margin-top:3rem"><a class="btn btn--solid" href="{% if user.is_authenticated %}{% url 'accounts:account' %}{% else %}{% url 'accounts:sign_in' %}?next={{ request.path }}{% endif %}">{% if user.is_authenticated %}You'll hear first{% else %}Sign in to hear first{% endif %}</a></p>
+  {% if not STATIC_EXPORT %}<p style="margin-top:3rem"><a class="btn btn--solid" href="{% if user.is_authenticated %}{% url 'accounts:account' %}{% else %}{% url 'accounts:sign_in' %}?next={{ request.path }}{% endif %}">{% if user.is_authenticated %}You'll hear first{% else %}Sign in to hear first{% endif %}</a></p>{% endif %}
 </section>
 {% endblock %}

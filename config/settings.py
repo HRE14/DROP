@@ -51,6 +51,8 @@ SITE_URL = os.environ.get("DROP_SITE_URL", f"https://{RENDER_HOST}" if RENDER_HO
 
 # While the site shows fictional sample content, say so on every page and keep it out of search engines.
 SAMPLE_CONTENT = env_bool("DROP_SAMPLE_CONTENT", True)
+# Set only while exporting the view-only copy for GitHub Pages (export_static).
+STATIC_EXPORT = False
 
 INSTALLED_APPS = [
     "django.contrib.admin",

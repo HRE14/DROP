@@ -1370,3 +1370,5 @@ body.home .site-footer { border-top: 1px solid rgba(230, 220, 198, 0.18); }
   font: 500 0.75rem/1.2 var(--sans); letter-spacing: 0.02em; white-space: nowrap; pointer-events: none;
 }
 @media (max-width: 30em) { .preview-ribbon { white-space: normal; text-align: center; width: calc(100% - 2rem); } }
+
+.static-note { font: italic 400 1rem/1.4 var(--serif); color: inherit; opacity: 0.85; margin: 0.5rem 0 0; }

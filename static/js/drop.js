@@ -77,7 +77,7 @@
   document.querySelectorAll("[data-menu-open]").forEach((btn) => {
     btn.addEventListener("click", () => {
       if (menu && menu.showModal) { menu.showModal(); btn.setAttribute("aria-expanded", "true"); }
-      else window.location.href = "/makers/";
+      else window.location.href = (document.querySelector("a.wordmark")?.href || "/") + "makers/";
     });
   });
   if (menu) {

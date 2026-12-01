@@ -17,6 +17,18 @@
   </header>
 
   {# Controls: search, filters, sort, view — sticky under the header #}
+  {% if STATIC_EXPORT %}
+  <div class="archive__controls">
+    <div class="cell cell--search"><p class="static-note mb-0">Search, filters and sorting open with the live site. Both views below show every drop.</p></div>
+    <div class="cell cell--view" style="grid-column: span 2">
+      <span class="cell__eyebrow" id="view-label">View</span>
+      <div class="toggle" role="group" aria-labelledby="view-label">
+        <a href="{{ grid_url }}" {% if view == 'grid' %}aria-current="true"{% endif %}>Grid</a>
+        <a href="{{ index_url }}" {% if view == 'index' %}aria-current="true"{% endif %}>Index</a>
+      </div>
+    </div>
+  </div>
+  {% else %}
   <form class="archive__controls" method="get" role="search" aria-label="Search and filter past drops" data-autosubmit>
     <div class="cell cell--search">
       <label class="sr-only" for="q">Search artist, title, gallery or medium</label>
@@ -53,6 +65,7 @@
     </div>
     <noscript><div class="cell"><button class="btn btn--solid" type="submit">Apply</button></div></noscript>
   </form>
+  {% endif %}
 
   <div class="archive__status" role="status">
     <p><strong>{{ result_count }}</strong> drop{{ result_count|pluralize }}{% if chips %} matching{% endif %}</p>
@@ -83,11 +96,11 @@
       <thead>
         <tr>
           <th scope="col" class="col-img"><span class="sr-only">Image</span></th>
-          <th scope="col" class="col-date" {% if sort == 'new' %}aria-sort="descending"{% elif sort == 'old' %}aria-sort="ascending"{% endif %}><a href="{% if sort == 'new' %}{{ sort_url.old }}{% else %}{{ sort_url.new }}{% endif %}">Date<span aria-hidden="true">{% if sort == 'new' %} ↓{% elif sort == 'old' %} ↑{% endif %}</span></a></th>
+          <th scope="col" class="col-date" {% if sort == 'new' %}aria-sort="descending"{% elif sort == 'old' %}aria-sort="ascending"{% endif %}>{% if not STATIC_EXPORT %}<a href="{% if sort == 'new' %}{{ sort_url.old }}{% else %}{{ sort_url.new }}{% endif %}">{% endif %}Date<span aria-hidden="true">{% if sort == 'new' %} ↓{% elif sort == 'old' %} ↑{% endif %}</span>{% if not STATIC_EXPORT %}</a>{% endif %}</th>
           <th scope="col" class="col-work">Work</th>
           <th scope="col" class="col-ed">Edition</th>
-          <th scope="col" class="col-price" {% if sort == 'price_hi' %}aria-sort="descending"{% elif sort == 'price_lo' %}aria-sort="ascending"{% endif %}><a href="{% if sort == 'price_hi' %}{{ sort_url.price_lo }}{% else %}{{ sort_url.price_hi }}{% endif %}">Original price<span aria-hidden="true">{% if sort == 'price_hi' %} ↓{% elif sort == 'price_lo' %} ↑{% endif %}</span></a></th>
-          <th scope="col" class="col-sold" {% if sort == 'fast' %}aria-sort="ascending"{% endif %}><a href="{{ sort_url.fast }}">Sold out<span aria-hidden="true">{% if sort == 'fast' %} ↑{% endif %}</span></a></th>
+          <th scope="col" class="col-price" {% if sort == 'price_hi' %}aria-sort="descending"{% elif sort == 'price_lo' %}aria-sort="ascending"{% endif %}>{% if not STATIC_EXPORT %}<a href="{% if sort == 'price_hi' %}{{ sort_url.price_lo }}{% else %}{{ sort_url.price_hi }}{% endif %}">{% endif %}Original price<span aria-hidden="true">{% if sort == 'price_hi' %} ↓{% elif sort == 'price_lo' %} ↑{% endif %}</span>{% if not STATIC_EXPORT %}</a>{% endif %}</th>
+          <th scope="col" class="col-sold" {% if sort == 'fast' %}aria-sort="ascending"{% endif %}>{% if not STATIC_EXPORT %}<a href="{{ sort_url.fast }}">{% endif %}Sold out<span aria-hidden="true">{% if sort == 'fast' %} ↑{% endif %}</span>{% if not STATIC_EXPORT %}</a>{% endif %}</th>
           <th scope="col" class="col-links">Links</th>
         </tr>
       </thead>
