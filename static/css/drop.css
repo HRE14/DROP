@@ -1318,3 +1318,19 @@ html.motion .scribe__ch { animation-duration: 0.45s; }
   .scribe__sign { width: 100%; }
   .scribe__hint-touch { bottom: 7.5rem; padding: 0 var(--gutter); text-align: center; }
 }
+
+/* The premiere, staged in real rooms: full-bleed scenes, art on the right. */
+@media (min-width: 60em) {
+  .cinema .premiere__media { left: 0; }
+  .cinema .premiere__media img { object-position: 60% 45%; }
+  .cinema .premiere__media::after {
+    background:
+      linear-gradient(to right, rgba(15, 13, 12, 0.9) 0%, rgba(15, 13, 12, 0.72) 26%, rgba(15, 13, 12, 0.15) 50%, rgba(15, 13, 12, 0) 62%),
+      linear-gradient(to top, rgba(15, 13, 12, 0.7) 0%, rgba(15, 13, 12, 0) 22%);
+  }
+  .cinema .premiere__copy { max-width: 44%; }
+}
+@media (max-width: 47.99em) {
+  .cinema .premiere__media img { object-position: 74% 50%; }
+}
+.cinema__credit { margin: 1.25rem 0 0; font: 400 0.6875rem/1.3 var(--sans); color: var(--on-dark-muted); }

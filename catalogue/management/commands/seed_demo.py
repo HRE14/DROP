@@ -19,6 +19,7 @@ from django.utils import timezone
 from django.utils.text import slugify
 
 from accounts.models import User
+from catalogue import rooms
 from catalogue.artgen import detail, in_room, paint, pencil_marks, portrait
 from catalogue.models import Interview, Maker, Origin, Release, ReleaseImage, ReviewStatus
 from market.models import Listing
@@ -153,7 +154,7 @@ class Command(BaseCommand):
         # Release schedule (days from now): upcoming, just dropped, and the archive.
         offsets = [2, 4, 6, 9, 12, 16, 21, 27, -1, -3, -6, -10, -13,
                    -24, -41, -63, -88, -120, -150, -185, -220, -260, -300, -345, -390, -430, -470, -520]
-        featured_idx = {0, 1, 3, 9}
+        featured_idx = [0, 1, 3, 4]  # staged in the room photographs, in this order
         self.stdout.write("Painting sample artworks…")
         for i, days in enumerate(offsets):
             artist, style, palette = artists[i % len(artists)]
@@ -190,6 +191,8 @@ class Command(BaseCommand):
             if created or not release.images.exists():
                 release.images.all().delete()
                 orientation = "square" if fmt == "object" and rng.random() < 0.3 else rng.choice(["portrait", "portrait", "landscape", "square"])
+                if i in featured_idx:
+                    orientation = rooms.orientation_for(featured_idx.index(i))
                 img, desc = paint(style, palette, orientation, seed=1000 + i)
                 if fmt != "object":
                     img = pencil_marks(img, rng, f"{rng.randint(1, edition)}/{edition}")
@@ -198,11 +201,16 @@ class Command(BaseCommand):
                 ri.image.save(f"{slug}.jpg", _jpeg(img), save=False)
                 ri.width, ri.height = img.size
                 ri.save()
-                if i in featured_idx or (0 <= days and i % 2 == 0) or i in (13, 15):
-                    scene, scene_desc = in_room(img, random.Random(2000 + i))
-                    ri3 = ReleaseImage(release=release, order=5, caption="In the room",
+                if i in featured_idx:
+                    n = featured_idx.index(i)
+                    if rooms.available():
+                        scene, scene_desc, credit = rooms.stage(img, n)
+                    else:
+                        scene, scene_desc = in_room(img, random.Random(2000 + i))
+                        credit = ""
+                    ri3 = ReleaseImage(release=release, order=5, caption="In the room", credit=credit,
                                        alt_text=f"{title} by {artist.name}. {scene_desc}")
-                    ri3.image.save(f"{slug}-room.jpg", _jpeg(scene), save=False)
+                    ri3.image.save(f"{slug}-room.jpg", _jpeg(scene, 86), save=False)
                     ri3.width, ri3.height = scene.size
                     ri3.save()
                 if i % 3 == 0:

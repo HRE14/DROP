@@ -31,6 +31,7 @@
           <h2 class="premiere__title" data-letters>{{ release.title }}</h2>
           <p class="cinema__meta"><span>{{ release.artist.name }}</span><span>{{ release.get_format_display }}{% if release.edition_size %}, edition of {{ release.edition_size }}{% endif %}</span><span>{% when release.release_at 'full' %}</span></p>
           <p class="cinema__actions"><a class="btn btn--solid" href="{{ release.get_absolute_url }}">See the release<span class="sr-only">: {{ release.title }}</span></a></p>
+          {% if image.credit %}<p class="cinema__credit">Room photograph: {{ image.credit }}</p>{% endif %}
         </div>
       </div>
     </article>

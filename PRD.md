@@ -64,6 +64,7 @@ Release announcements are scattered across Instagram, newsletters and gallery we
   - *The ground:* past drops settle below in layers of sediment, one per month, coloured by their artworks; pieces back on the market glint. Scrolling down travels back in time, with a date readout.
   - Screen readers and keyboards get the same content as ordered lists (soonest first; newest past first); reduced motion removes the lowering, swaying and glints.
   - Sample artworks are generated placeholders (now signed and numbered in pencil); real images, with permission, before launch.
+- **Premiere carousel** stages releases in four real room photographs (free under the Unsplash Licence, credited on each slide and in static/rooms/CREDITS.md), graded as one set: same 16:10 crop, artwork right of centre, warm muted grade, vignette and grain. The original art in those photos is replaced by DROP's own works; before launch, swap in the releases' real images.
 - **Artist headshots** appear on artist pages and in the directory. Sample artists use illustrated cut-paper profile silhouettes (they are fictional people); real headshots must come from the artists, with permission and a written description.
 - **Past drops** (page and home section) use a hairline archive grid after Daniel Arsham's directory, made more usable: search, filters, sorting, grid and index views.
 - **How the four references are blended** (agreed 2026-12-01 — no single reference leads):
