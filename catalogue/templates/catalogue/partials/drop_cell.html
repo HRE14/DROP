@@ -1,0 +1,14 @@
+{% load drop %}{# One past drop in the hairline archive grid. Needs r (with optional r.resale). #}
+{% with image=r.lead_image %}
+      <article class="cell drop">
+        <a class="drop__link" href="{{ r.get_absolute_url }}">
+          <span class="drop__img">{% if image %}<img src="{{ image.image.url }}" alt="{{ image.alt_text }}" loading="lazy" decoding="async" {% if image.width %}width="{{ image.width }}" height="{{ image.height }}"{% endif %}>{% endif %}</span>
+          <span class="drop__strip"><em class="drop__title">{{ r.title }}</em><span class="drop__date">{% when r.release_at 'date' %}</span></span>
+          <span class="drop__strip drop__strip--meta"><span>{{ r.artist.name }}</span><span>{{ r|money }}{% if r.edition_size %} · ed. {{ r.edition_size }}{% endif %}</span></span>
+          <span class="drop__strip drop__strip--status">
+            <span class="drop__state drop__state--{% if r.sold_out %}sold{% else %}open{% endif %}">{% if r.sold_out %}Sold out{% if r.sold_out_after %} in {{ r.sold_out_after|duration_words }}{% endif %}{% elif r.is_just_dropped %}Not sold out yet{% else %}Did not sell out{% endif %}</span>
+          </span>
+        </a>
+        {% if r.resale %}<a class="drop__resale" href="{{ r.resale.get_absolute_url }}">Resale {{ r.resale.price_text }}<span class="sr-only">: {{ r.title }} on the DROP market</span></a>{% endif %}
+      </article>
+{% endwith %}

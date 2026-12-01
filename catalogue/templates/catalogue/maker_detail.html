@@ -8,6 +8,12 @@
 <section class="maker-hero dark grain" aria-labelledby="maker-title">
   {% if hero %}<div class="maker-hero__bg" aria-hidden="true"><img src="{{ hero.image.url }}" alt=""></div>{% endif %}
   <div class="wrap">
+    {% if maker.portrait %}
+    <figure class="maker-portrait reveal">
+      <span class="frame"><img src="{{ maker.portrait.url }}" alt="{{ maker.portrait_alt }}" width="1000" height="1250" decoding="async"></span>
+      <figcaption class="label"><span class="label__n">Portrait</span><em class="label__title">{{ maker.name }}</em>{% if maker.location %}<span class="label__artist">{{ maker.location }}</span>{% endif %}</figcaption>
+    </figure>
+    {% endif %}
     <p class="kicker reveal">{{ maker.get_kind_display }}{% if maker.location %} · {{ maker.location }}{% endif %}</p>
     <h1 class="maker-name display reveal" id="maker-title"><span>{{ parts|first_item }}</span> <span class="outline">{{ parts|second_item }}</span></h1>
     <div class="maker-hero__meta">

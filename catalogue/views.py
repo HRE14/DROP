@@ -40,7 +40,7 @@ def home(request):
     """Time is the page: upcoming releases hang above NOW, past drops settle below."""
     from market.models import Listing
 
-    from .timeline import scale, sky, strata
+    from .timeline import scale, sky
 
     now = timezone.now()
     releases = _releases()
@@ -56,7 +56,7 @@ def home(request):
         if upcoming else [],
         "hangers": sky(upcoming, now),
         "ticks": scale(),
-        "layers": strata(past, cheapest)[:3],
+        "recent": [setattr(r, "resale", cheapest.get(r.pk)) or r for r in past[:8]],
         "interview": Interview.objects.public().select_related("maker").first(),
         "listings": list(
             Listing.objects.public().filter(release__review_status="approved", state="available")

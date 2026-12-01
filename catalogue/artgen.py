@@ -334,3 +334,83 @@ def pencil_marks(img, rng, edition_text):
     d.line(pts, fill=pencil, width=max(2, w // 600), joint="curve")
     d.line([(x + w * 0.02, y + h * 0.012), (x + w * 0.21, y + h * 0.008)], fill=pencil, width=1)
     return img
+
+
+# --- Placeholder portraits for FICTIONAL artists -----------------------------
+# Stylised, featureless head-and-shoulders silhouettes lit like a studio shot.
+# They are clearly illustrations, never imitations of real people. Replace with
+# real headshots (supplied by the artist, with permission) before launch.
+HAIR_STYLES = ["bun", "long", "short", "curls", "crop", "ponytail"]
+
+
+def _spline(points, steps=14):
+    """Catmull-Rom curve through closed points, for smooth paper-cut outlines."""
+    out = []
+    n = len(points)
+    for i in range(n):
+        p0, p1, p2, p3 = points[i - 1], points[i], points[(i + 1) % n], points[(i + 2) % n]
+        for t in (j / steps for j in range(steps)):
+            t2, t3 = t * t, t * t * t
+            out.append(tuple(0.5 * ((2 * p1[k]) + (-p0[k] + p2[k]) * t + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * t2
+                                    + (-p0[k] + 3 * p1[k] - 3 * p2[k] + p3[k]) * t3) for k in (0, 1)))
+    return out
+
+
+def portrait(palette, seed, size=(1000, 1250)):
+    """A cut-paper profile silhouette (the classic portrait form) on the artist's colour."""
+    rng = random.Random(seed)
+    pal = PALETTES[palette]
+    w, h = size
+    bg = max((pal[k][1] for k in ("a", "b", "c")), key=lambda c: (max(c) - min(c)) + sum(c) / 6)
+    img = Image.new("RGB", size, bg)
+    glow = Image.new("L", size, 0)
+    ImageDraw.Draw(glow).ellipse([w * 0.05, h * 0.02, w * 1.05, h * 0.8], fill=105)
+    img.paste(tuple(min(255, c + 45) for c in bg), (0, 0), glow.filter(ImageFilter.GaussianBlur(w * 0.14)))
+
+    j = lambda a=0.025: rng.uniform(-a, a)  # noqa: E731 — small feature variations
+    nose = rng.uniform(0.03, 0.09)
+    # The profile, facing right, in head-height units (0,0 = top of head).
+    pts = [
+        (-0.47, 0.86), (-0.56, 0.48 + j()), (-0.42, 0.10), (-0.08, -0.03), (0.24, 0.06 + j()),
+        (0.37 + j(0.02), 0.27), (0.39, 0.36), (0.40 + nose * 0.4, 0.45), (0.44 + nose, 0.56 + j(0.015)),
+        (0.39, 0.61), (0.41 + j(0.015), 0.68), (0.37, 0.72), (0.40 + j(0.015), 0.76), (0.34, 0.82),
+        (0.36 + j(0.02), 0.90), (0.17, 0.98), (0.11, 1.12), (0.14, 1.36), (0.62, 1.62), (0.95, 2.4),
+        (-1.25, 2.4), (-0.92, 1.66), (-0.36, 1.32), (-0.40, 1.02),
+    ]
+    H = h * 0.36
+    ox, oy = w * rng.uniform(0.46, 0.52), h * 0.16
+    outline = _spline([(ox + x * H, oy + y * H) for x, y in pts])
+    mask = Image.new("L", size, 0)
+    m = ImageDraw.Draw(mask)
+    m.polygon(outline, fill=255)
+    style = rng.choice(HAIR_STYLES)
+    hx, hy = ox - 0.2 * H, oy + 0.35 * H
+    if style == "bun":
+        m.ellipse([ox - 0.78 * H, oy + 0.02 * H, ox - 0.36 * H, oy + 0.42 * H], fill=255)
+    elif style == "ponytail":
+        tail = _spline([(ox - 0.5 * H, oy + 0.3 * H), (ox - 0.9 * H, oy + 0.55 * H), (ox - 0.85 * H, oy + 1.2 * H),
+                        (ox - 0.62 * H, oy + 0.75 * H), (ox - 0.45 * H, oy + 0.5 * H)], 10)
+        m.polygon(tail, fill=255)
+    elif style == "long":
+        m.polygon(_spline([(ox - 0.1 * H, oy - 0.04 * H), (ox - 0.62 * H, oy + 0.25 * H), (ox - 0.7 * H, oy + 1.2 * H),
+                           (ox - 0.3 * H, oy + 1.45 * H), (ox - 0.2 * H, oy + 0.6 * H)], 10), fill=255)
+    elif style == "curls":
+        for _ in range(30):
+            r = H * rng.uniform(0.1, 0.16)
+            a = rng.uniform(math.pi * 0.85, math.pi * 1.95)
+            rx, ry = hx + math.cos(a) * H * 0.42, hy + math.sin(a) * H * 0.42
+            m.ellipse([rx - r, ry - r, rx + r, ry + r], fill=255)
+    elif style == "short":
+        m.ellipse([ox - 0.6 * H, oy - 0.07 * H, ox + 0.3 * H, oy + 0.62 * H], fill=255)
+    mask = mask.filter(ImageFilter.GaussianBlur(1.2))
+    img.paste((22, 20, 19), (0, 0), mask)
+    # A thin rim of light along the face, as if lit from the front.
+    edge = ImageChops.subtract(mask, ImageChops.offset(mask, -7, 2)).filter(ImageFilter.GaussianBlur(4))
+    img.paste(tuple(min(255, c + 60) for c in bg), (0, 0), edge.point(lambda v: int(v * 0.7)))
+    img = _paper(img, rng, 7)
+    hair_word = {"short": "short", "bun": "a bun", "long": "long", "curls": "curly", "crop": "close-cropped", "ponytail": "a ponytail"}[style]
+    colour = next(pal[k][0] for k in ("a", "b", "c") if pal[k][1] == bg)
+    hair_phrase = f"with {hair_word} hair" if style not in ("bun", "ponytail") else f"with hair in {hair_word}"
+    desc = (f"Illustrated placeholder portrait: a cut-paper style profile silhouette facing right, {hair_phrase}, "
+            f"in near-black against a {colour} backdrop.")
+    return img, desc

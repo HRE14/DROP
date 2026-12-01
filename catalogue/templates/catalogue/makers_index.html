@@ -15,8 +15,9 @@
   <div class="mosaic">
     {% for e in entries %}
       <a class="tile reveal" href="{{ e.maker.get_absolute_url }}">
-        {% if e.image %}<span class="tile__img"><img src="{{ e.image.image.url }}" alt="{{ e.image.alt_text }}" loading="lazy" {% if e.image.width %}width="{{ e.image.width }}" height="{{ e.image.height }}"{% endif %}></span>{% endif %}
-        <span class="tile__credit"><strong>{{ e.maker.name }}</strong>{{ e.maker.get_kind_display }}{% if e.maker.location %}, {{ e.maker.location }}{% endif %}{% if e.release %}<br><span class="quiet">Image: {{ e.release.artist.name }}, <em>{{ e.release.title }}</em></span>{% endif %}</span>
+        {% if e.maker.portrait %}<span class="tile__img tile__img--portrait"><img src="{{ e.maker.portrait.url }}" alt="{{ e.maker.portrait_alt }}" loading="lazy" width="1000" height="1250"></span>
+        {% elif e.image %}<span class="tile__img"><img src="{{ e.image.image.url }}" alt="{{ e.image.alt_text }}" loading="lazy" {% if e.image.width %}width="{{ e.image.width }}" height="{{ e.image.height }}"{% endif %}></span>{% endif %}
+        <span class="tile__credit"><strong>{{ e.maker.name }}</strong>{{ e.maker.get_kind_display }}{% if e.maker.location %}, {{ e.maker.location }}{% endif %}{% if e.release and not e.maker.portrait %}<br><span class="quiet">Image: {{ e.release.artist.name }}, <em>{{ e.release.title }}</em></span>{% endif %}</span>
       </a>
     {% empty %}<p class="empty">No one here yet.</p>{% endfor %}
   </div>

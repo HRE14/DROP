@@ -64,6 +64,8 @@ Release announcements are scattered across Instagram, newsletters and gallery we
   - *The ground:* past drops settle below in layers of sediment, one per month, coloured by their artworks; pieces back on the market glint. Scrolling down travels back in time, with a date readout.
   - Screen readers and keyboards get the same content as ordered lists (soonest first; newest past first); reduced motion removes the lowering, swaying and glints.
   - Sample artworks are generated placeholders (now signed and numbered in pencil); real images, with permission, before launch.
+- **Artist headshots** appear on artist pages and in the directory. Sample artists use illustrated cut-paper profile silhouettes (they are fictional people); real headshots must come from the artists, with permission and a written description.
+- **Past drops** (page and home section) use a hairline archive grid after Daniel Arsham's directory, made more usable: search, filters, sorting, grid and index views.
 - **How the four references are blended** (agreed 2026-12-01 — no single reference leads):
   - opening: a giant DROP wordmark bleeding off the screen, minimal numbered navigation, drifting "kinetic" words (Santalarch);
   - a "Prologue" manifesto in serif capitals that lights up word by word, ✦ chapter markers, sand and charcoal (Sondaven);

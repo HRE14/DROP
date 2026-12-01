@@ -1211,3 +1211,28 @@ body.archive-page .site-header.is-compact .wordmark { font-size: 1.5rem; padding
   .drop__title { white-space: normal; }
   .archive__table th.col-price { white-space: normal; }
 }
+
+/* Past drops on the home page: the same hairline archive. */
+.archive--home { padding-top: 0; background: #fbfaf7; border-top: 1px solid #1f1d1a; }
+.archive--home .cell--title { padding-top: 2.25rem; }
+.cell--more {
+  grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+  min-height: 4.5rem; text-decoration: none; color: var(--ink);
+}
+.cell--more__label { font: 400 clamp(1.25rem, 2.4vw, 1.75rem)/1.1 var(--serif); }
+.cell--more:hover { background: var(--ink); color: #fbfaf7; }
+.cell--more:hover .cell__eyebrow { color: #c9c2b8; }
+
+/* Artist headshots */
+.maker-portrait { margin: 0 0 2rem; width: min(13rem, 46vw); }
+.maker-portrait .frame { border-color: #0e0d0c; }
+.maker-portrait .label { color: var(--on-dark); width: 100%; }
+.maker-portrait .label__n { color: var(--on-dark-muted); }
+@media (min-width: 60em) {
+  .maker-hero .wrap { display: grid; grid-template-columns: 1fr 15rem; column-gap: 4rem; }
+  .maker-hero .wrap > * { grid-column: 1; }
+  .maker-portrait { grid-column: 2 !important; grid-row: 1 / span 3; align-self: end; width: 100%; margin: 0; }
+}
+.tile__img--portrait { aspect-ratio: 4 / 5; }
+.tile__img--portrait img { width: 100%; height: 100%; object-fit: cover; }
+.tile__img--portrait { max-width: 20rem; }

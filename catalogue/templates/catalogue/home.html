@@ -90,39 +90,24 @@
   </div>
 </section>
 
-{# ── THE GROUND: past drops settle into layers, newest on top ─────────────── #}
-<section class="ground" id="ground" aria-labelledby="ground-title">
-  <h2 class="sr-only" id="ground-title">Past drops, newest first</h2>
-  {% for layer in layers %}
-  <section class="stratum grain" data-when="{{ layer.month|date:'M Y' }}"
-           style="--bg:{{ layer.gradient }};--wave:{{ layer.wave }};--z:{{ forloop.revcounter }}"
-           aria-label="{{ layer.month|date:'F Y' }}">
-    <div class="stratum__inner">
-      <header class="stratum__head">
-        <h3 class="stratum__month">{{ layer.month|date:"F" }} <span class="stratum__year">{{ layer.month|date:"Y" }}</span></h3>
-        <p class="stratum__count">{{ layer.count }} drop{{ layer.count|pluralize }} <span aria-hidden="true">·</span> {{ layer.sold }} sold out</p>
-      </header>
-      <ul class="stratum__finds">
-        {% for f in layer.items %}{% with r=f.release %}
-        <li class="find">
-          <a href="{{ r.get_absolute_url }}">
-            {% if f.image %}<span class="frame frame--light"><img src="{{ f.image.image.url }}" alt="{{ f.image.alt_text }}" loading="lazy" decoding="async" {% if f.image.width %}width="{{ f.image.width }}" height="{{ f.image.height }}"{% endif %}></span>{% endif %}
-            <span class="find__cap">
-              <em class="label__title">{{ r.title }}</em>
-              <span class="label__artist">{{ r.artist.name }}</span>
-              <span class="find__fact">{% when r.release_at 'day' %} · {{ r|money }}{% if r.edition_size %} · ed. {{ r.edition_size }}{% endif %}</span>
-              <span class="find__fact">{% if r.sold_out %}Sold out{% if r.sold_out_after %} in {{ r.sold_out_after|duration_words }}{% endif %}{% elif r.is_just_dropped %}Not sold out yet{% else %}Did not sell out{% endif %}</span>
-            </span>
-          </a>
-          {% if f.listing %}<a class="resale" href="{{ f.listing.get_absolute_url }}">Resale {{ f.listing.price_text }}<span class="sr-only">: {{ r.title }} on the DROP market</span></a>{% endif %}
-        </li>
-        {% endwith %}{% endfor %}
-      </ul>
+{# ── PAST DROPS: the hairline archive, newest first ───────────────────── #}
+<section class="archive archive--home" id="ground" aria-labelledby="ground-title">
+  <header class="archive__head">
+    <div class="cell cell--title">
+      <p class="cell__eyebrow">The record</p>
+      <h2 class="archive__title" id="ground-title">Past drops</h2>
     </div>
-  </section>
-  {% endfor %}
-
-  <p class="ground__more"><a class="btn" href="{% url 'catalogue:past_drops' %}">Search the whole record</a></p>
+    <div class="cell cell--stat"><span class="figure__num">{{ stats.total }}</span><span class="cell__eyebrow">Drops recorded</span></div>
+    <div class="cell cell--stat"><span class="figure__num">{{ stats.sold_out_pct }}<small>%</small></span><span class="cell__eyebrow">Sold out</span></div>
+    <div class="cell cell--stat"><span class="figure__num">{% if stats.fastest %}{{ stats.fastest|duration_words }}{% else %}—{% endif %}</span><span class="cell__eyebrow">Fastest to go</span></div>
+  </header>
+  <div class="archive__grid">
+    {% for r in recent %}{% include "catalogue/partials/drop_cell.html" %}{% endfor %}
+    <a class="cell cell--more" href="{% url 'catalogue:past_drops' %}">
+      <span class="cell__eyebrow">{{ stats.total }} drops, searchable</span>
+      <span class="cell--more__label">Search the whole record <span aria-hidden="true">→</span></span>
+    </a>
+  </div>
 </section>
 
 {# ── EDITORIAL: in conversation ───────────────────────────────────────── #}
@@ -154,20 +139,6 @@
   </div>
 </section>
 
-{# ── THE RECORD: big numbers ─────────────────────────────────────────── #}
-<section class="bedrock grain" aria-labelledby="bedrock-title">
-  <div class="wrap">
-    <p class="chapter">The record</p>
-    <h2 class="bedrock__title serif-caps" id="bedrock-title">Every drop, remembered</h2>
-    <div class="figures figures--4">
-      <p class="figure"><span class="figure__num">{{ stats.total }}</span><span class="figure__label">Drops in the record</span></p>
-      <p class="figure"><span class="figure__num">{{ stats.sold_out_pct }}<small>%</small></span><span class="figure__label">Sold out</span></p>
-      <p class="figure"><span class="figure__num">{% if stats.fastest %}{{ stats.fastest|duration_words }}{% else %}—{% endif %}</span><span class="figure__label">Fastest to go</span></p>
-      <p class="figure"><span class="figure__num">{{ market_count }}</span><span class="figure__label">Back on the market</span></p>
-    </div>
-  </div>
-</section>
-
 {# ── HOW IT WORKS ────────────────────────────────────────────────────── #}
 <section class="section" aria-labelledby="how-title">
   <div class="wrap">
@@ -184,5 +155,4 @@
   </div>
 </section>
 
-<p class="when" aria-hidden="true" data-when-readout>Viewing <span>Now</span></p>
 {% endblock %}

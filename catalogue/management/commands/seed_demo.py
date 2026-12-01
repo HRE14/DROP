@@ -19,7 +19,7 @@ from django.utils import timezone
 from django.utils.text import slugify
 
 from accounts.models import User
-from catalogue.artgen import detail, in_room, paint, pencil_marks
+from catalogue.artgen import detail, in_room, paint, pencil_marks, portrait
 from catalogue.models import Interview, Maker, Origin, Release, ReleaseImage, ReviewStatus
 from market.models import Listing
 
@@ -138,6 +138,11 @@ class Command(BaseCommand):
             m, _ = Maker.objects.update_or_create(slug=slug, defaults=dict(
                 kind=Maker.Kind.ARTIST, name=name, location=loc, short_bio=short, bio=bio,
                 website=f"https://{slug.replace('-', '')}.example", instagram=slug.replace("-", "."), **approved))
+            if not m.portrait:
+                face, face_desc = portrait(palette, seed=300 + len(artists))
+                m.portrait.save(f"{slug}.jpg", _jpeg(face), save=False)
+                m.portrait_alt = f"{name}: {face_desc}"
+                m.save()
             artists.append((m, style, palette))
         presenters = []
         for name, kind, loc, short, domain in PRESENTERS:
