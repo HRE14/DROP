@@ -1350,3 +1350,15 @@ html.motion .scribe__ch { animation-duration: 0.45s; }
 .how__n { font: 500 0.75rem/1 var(--mono); letter-spacing: 0.06em; color: #6b645c; }
 .how__step h3 { font: 400 clamp(1.5rem, 2.2vw, 1.875rem)/1.1 var(--serif); color: var(--ink); }
 .how__step p { margin: 0; font-size: 0.9375rem; line-height: 1.55; color: #3f3a35; max-width: 30ch; }
+
+/* How it works, inverted: dark cells with light hairlines. */
+.how { background: #1b1917; color: var(--on-dark); border-top: 0; }
+.how .cell__eyebrow { color: #b9ad95; }
+.how__title { color: var(--on-dark); }
+.how__steps { background: rgba(230, 220, 198, 0.28); border-color: rgba(230, 220, 198, 0.28); }
+.how__step { background: #1b1917; }
+.how__n { color: #b9ad95; }
+.how__step h3 { color: var(--on-dark); }
+.how__step p { color: #d4cab6; }
+.how :focus-visible { outline-color: var(--focus-dark); }
+body.home .site-footer { border-top: 1px solid rgba(230, 220, 198, 0.18); }
