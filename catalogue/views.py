@@ -51,9 +51,18 @@ def home(request):
         cheapest.setdefault(listing.release_id, listing)
     return render(request, "catalogue/home.html", {
         "now": now,
+        # The premiere: the next releases, staged full-screen before the rail.
+        "featured": ([r for r in upcoming if r.featured] + [r for r in upcoming if not r.featured])[:4]
+        if upcoming else [],
         "hangers": sky(upcoming, now),
         "ticks": scale(),
-        "layers": strata(past, cheapest),
+        "layers": strata(past, cheapest)[:3],
+        "interview": Interview.objects.public().select_related("maker").first(),
+        "listings": list(
+            Listing.objects.public().filter(release__review_status="approved", state="available")
+            .select_related("release", "release__artist").prefetch_related("release__images")
+            .order_by("kind", "-listed_at")[:4]
+        ),
         "stats": record_stats(),
         "market_count": Listing.objects.public().filter(state="available").count(),
     })
