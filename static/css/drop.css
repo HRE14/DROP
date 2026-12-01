@@ -1362,3 +1362,11 @@ html.motion .scribe__ch { animation-duration: 0.45s; }
 .how__step p { color: #d4cab6; }
 .how :focus-visible { outline-color: var(--focus-dark); }
 body.home .site-footer { border-top: 1px solid rgba(230, 220, 198, 0.18); }
+
+/* Preview notice while the site shows sample content */
+.preview-ribbon {
+  position: fixed; z-index: 70; left: 50%; bottom: 0.75rem; transform: translateX(-50%); margin: 0;
+  padding: 0.45rem 0.9rem; border-radius: 999px; background: rgba(20, 18, 16, 0.86); color: #ece4d3;
+  font: 500 0.75rem/1.2 var(--sans); letter-spacing: 0.02em; white-space: nowrap; pointer-events: none;
+}
+@media (max-width: 30em) { .preview-ribbon { white-space: normal; text-align: center; width: calc(100% - 2rem); } }

@@ -14,4 +14,4 @@ def _asset_version():
 
 
 def site(request):
-    return {"SITE_URL": settings.SITE_URL, "SHOW_SAMPLE_NOTE": settings.DEBUG, "ASSET_VERSION": _asset_version()}
+    return {"SITE_URL": settings.SITE_URL, "SHOW_SAMPLE_NOTE": settings.SAMPLE_CONTENT, "ASSET_VERSION": _asset_version()}

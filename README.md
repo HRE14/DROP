@@ -40,3 +40,16 @@ Secrets never go in this repository. Copy `.env.example` to `.env` (git ignores 
 ## Built with
 
 Django 5.2 (Python 3.13), SQLite locally (PostgreSQL when hosted), plain CSS and a small script for motion. All motion is switched off for people whose device asks for reduced motion.
+
+## Putting it online (Render)
+
+`render.yaml` describes the live setup: the website, a PostgreSQL database and a
+1 GB disk for uploaded images (about $7 + $6 + $0.25 a month). On Render:
+**New → Blueprint → pick this repository**, then fill in the two private values it
+asks for: `DROP_CURATOR_EMAIL` (your own email, the curator account) and, later,
+`POSTMARK_SERVER_TOKEN`. Render generates the secret key itself. The first start fills
+the site with the fictional sample content and shows a "Preview" notice; set
+`DROP_SAMPLE_CONTENT=false` once real content replaces it.
+
+Until Postmark is connected, sign-in links are printed in Render's **Logs** tab
+instead of being emailed.

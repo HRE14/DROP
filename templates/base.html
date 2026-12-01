@@ -6,6 +6,7 @@
   <title>{% block title %}DROP — new art releases, curated{% endblock %}</title>
   <meta name="description" content="{% block description %}DROP is a curated, editorial guide to new art releases, limited editions and collectible objects — and a record of every drop. Not a shop: we send you straight to the seller.{% endblock %}">
   <meta name="theme-color" content="#14100f">
+  {% if SHOW_SAMPLE_NOTE %}<meta name="robots" content="noindex, nofollow">{% endif %}
   <script>
     // Runs before the page paints, so there is no flash and no loading screen.
     document.documentElement.classList.replace("no-js", "js");
@@ -17,6 +18,7 @@
 </head>
 <body class="{% block body_class %}{% endblock %}" data-header="{% block header_tone %}light{% endblock %}">
   <a class="skip-link" href="#main">Skip to content</a>
+  {% if SHOW_SAMPLE_NOTE %}<p class="preview-ribbon">Preview — all artists, works and prices shown are fictional samples.</p>{% endif %}
 
   <header class="site-header" id="site-header">
     <a class="wordmark" href="{% url 'catalogue:home' %}" aria-label="DROP, home">DROP</a>

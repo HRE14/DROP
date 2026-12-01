@@ -119,10 +119,17 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser):
         parser.add_argument("--reset", action="store_true", help="Delete existing catalogue content first.")
-        parser.add_argument("--curator", default="curator@drop.test", help="Email for a local curator account.")
+        parser.add_argument("--curator", default="curator@drop.test", help="Email for a curator account (signs in by emailed link).")
+        parser.add_argument("--if-empty", action="store_true", help="Do nothing if there are already releases (used on the live site).")
 
     @transaction.atomic
-    def handle(self, *args, reset=False, curator="curator@drop.test", **opts):
+    def handle(self, *args, reset=False, curator="curator@drop.test", if_empty=False, **opts):
+        if if_empty and Release.objects.exists():
+            self.stdout.write("Sample content already present; nothing to do.")
+            if curator and not User.objects.filter(email=curator.lower()).exists():
+                User.objects.create_superuser(email=curator.lower())
+                self.stdout.write("Created the curator account.")
+            return
         rng = random.Random(14)
         now = timezone.now().replace(minute=0, second=0, microsecond=0)
         if reset:
@@ -274,9 +281,9 @@ class Command(BaseCommand):
                 provenance=f"Bought on release day from {r.shop_name}. Original receipt and signed certificate included.",
                 listed_at=now - timedelta(days=rng.randint(1, 30)), **approved)
 
-        if curator and not User.objects.filter(email=curator).exists():
-            User.objects.create_superuser(email=curator)
-            self.stdout.write(f"Created local curator account {curator} (signs in by emailed link).")
+        if curator and not User.objects.filter(email=curator.lower()).exists():
+            User.objects.create_superuser(email=curator.lower())
+            self.stdout.write("Created the curator account (signs in by emailed link).")
 
         self.stdout.write(self.style.SUCCESS(
             f"Sample content ready: {Maker.objects.count()} makers, {Release.objects.count()} releases, "
