@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Sell a piece — DROP market{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div class="wrap">
+    <p class="chapter" style="justify-content:flex-start">Selling on DROP</p>
+    <h1 class="page-head__title serif-caps" style="font-size:clamp(3rem,12vw,8rem)">Let it go to someone who missed it</h1>
+    <p class="standfirst">Selling opens soon. This is how it will work.</p>
+  </div>
+</header>
+<section class="wrap" style="padding-bottom:6rem" aria-label="How selling works">
+  <ol class="steps" style="grid-template-columns:1fr">
+    <li class="step reveal"><span class="counter">00</span><div><h2 class="step__title">Find it in the record</h2><p>Pick the release from DROP's past drops, so buyers see the original date, price and edition straight away.</p></div></li>
+    <li class="step reveal"><span class="counter">01</span><div><h2 class="step__title">Describe your copy</h2><p>Edition number, condition, framing, and where you bought it. Keep your receipt and certificate handy.</p></div></li>
+    <li class="step reveal"><span class="counter">02</span><div><h2 class="step__title">Add photos</h2><p>Front, back, signature and any marks — each with a short written description, so everyone can follow.</p></div></li>
+    <li class="step reveal"><span class="counter">03</span><div><h2 class="step__title">Set your price</h2><p>We show you the original price and other asks beside yours. Choose whether to accept offers.</p></div></li>
+    <li class="step reveal"><span class="counter">04</span><div><h2 class="step__title">We check, then it's live</h2><p>Every listing is reviewed by DROP before collectors see it. When it sells, you're paid securely to your bank account.</p></div></li>
+  </ol>
+  <p style="margin-top:3rem"><a class="btn btn--solid" href="{% if user.is_authenticated %}{% url 'accounts:account' %}{% else %}{% url 'accounts:sign_in' %}?next={{ request.path }}{% endif %}">{% if user.is_authenticated %}You'll hear first{% else %}Sign in to hear first{% endif %}</a></p>
+</section>
+{% endblock %}

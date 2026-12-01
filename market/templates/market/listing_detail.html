@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% load drop %}
+{% block title %}{{ release.title }} {{ listing.edition_number }} — DROP market{% endblock %}
+{% block content %}
+{% with lead=release.lead_image %}
+<section class="stage" aria-label="Artwork">
+  {% if lead %}
+  <figure class="stage__frame" style="margin:0"><img src="{{ lead.image.url }}" alt="{{ lead.alt_text }}" {% if lead.width %}width="{{ lead.width }}" height="{{ lead.height }}"{% endif %} fetchpriority="high"></figure>
+  <p class="stage__credit">{{ release.artist.name }}, <em class="serif">{{ release.title }}</em>{% if release.dimensions %} · {{ release.dimensions }}{% endif %}</p>
+  {% endif %}
+</section>
+<div class="wrap">
+  <header class="release-head">
+    <p class="kicker">{{ listing.get_kind_display }} · {{ listing.seller_name }}</p>
+    <h1 class="release-head__title serif-caps" data-letters style="font-size:clamp(2.75rem,10vw,7rem)">{{ release.title }}</h1>
+    <p class="feature__artist"><a href="{{ release.artist.get_absolute_url }}">{{ release.artist.name }}</a></p>
+  </header>
+  <div class="release-grid">
+    <div>
+      <div class="figures">
+        <p class="figure"><span class="figure__num">{{ listing.price_text }}</span><span class="figure__label">Asking price{% if listing.accepts_offers %} · offers welcome{% endif %}</span></p>
+        <p class="figure"><span class="figure__num">{% if listing.edition_number %}{{ listing.edition_number }}{% else %}{{ release.edition_size|default:"1/1" }}{% endif %}</span><span class="figure__label">{% if listing.edition_number %}Edition number{% else %}Edition size{% endif %}</span></p>
+      </div>
+      <div class="callout">
+        <p class="soon">Checkout opens soon</p>
+        <p style="margin-top:.75rem">Buying on DROP isn't switched on yet. Follow {{ release.artist.name }} and we'll email you when this market opens.</p>
+        {% with maker=release.artist %}{% include "partials/follow_button.html" %}{% endwith %}
+      </div>
+    </div>
+    <div>
+      <h2 class="kicker">The piece</h2>
+      <dl class="spec" style="margin-top:1rem">
+        <dt>Condition</dt><dd>{{ listing.get_condition_display }}</dd>
+        <dt>Framed</dt><dd>{% if listing.framed %}Yes{% else %}No, unframed{% endif %}</dd>
+        {% if release.medium %}<dt>Medium</dt><dd>{{ release.medium }}</dd>{% endif %}
+        <dt>Sold by</dt><dd>{{ listing.seller_name }} ({{ listing.get_seller_kind_display }})</dd>
+        {% if listing.provenance %}<dt>Provenance</dt><dd>{{ listing.provenance }}</dd>{% endif %}
+      </dl>
+      <h2 class="kicker" style="margin-top:2rem">From the record</h2>
+      <ol class="history">
+        <li><span class="counter">{% when release.release_at 'date' %}</span><span>Released at {{ release|money }}{% if release.edition_size %}, edition of {{ release.edition_size }}{% endif %}</span><span>{% if release.sold_out %}Sold out{% if release.sold_out_after %} in {{ release.sold_out_after|duration_words }}{% endif %}{% endif %}</span></li>
+        {% for o in others %}<li><span class="counter">Now</span><span>Also listed: {{ o.edition_number }} by {{ o.seller_name }}</span><span>{{ o.price_text }}</span></li>{% endfor %}
+        <li><span class="counter">Now</span><span>This listing{% if listing.change_from_original is not None and listing.kind == 'resale' %}, {% if listing.change_from_original >= 0 %}+{% endif %}{{ listing.change_from_original }}% on the original{% endif %}</span><span>{{ listing.price_text }}</span></li>
+      </ol>
+      <p style="margin-top:1.5rem"><a class="arrow-link" href="{{ release.get_absolute_url }}">The original release →</a></p>
+    </div>
+  </div>
+</div>
+{% endwith %}
+{% endblock %}

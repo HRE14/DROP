@@ -22,11 +22,12 @@
     <a class="wordmark" href="{% url 'catalogue:home' %}" aria-label="DROP, home">DROP</a>
     <nav class="site-nav" aria-label="Main">
       <ul>
-        <li><a href="{% url 'catalogue:home' %}#coming-up" {% if request.resolver_match.url_name == 'home' %}aria-current="page"{% endif %}>Releases</a></li>
-        <li><a href="{% url 'catalogue:past_drops' %}" {% if request.resolver_match.url_name == 'past_drops' %}aria-current="page"{% endif %}>Past drops</a></li>
-        <li><a href="{% url 'catalogue:makers' %}" {% if request.resolver_match.url_name == 'makers' %}aria-current="page"{% endif %}>Artists</a></li>
-        <li><a href="{% url 'catalogue:interviews' %}" {% if 'interview' in request.resolver_match.url_name %}aria-current="page"{% endif %}>Interviews</a></li>
-        <li>{% if user.is_authenticated %}<a href="{% url 'accounts:account' %}">Following</a>{% else %}<a href="{% url 'accounts:sign_in' %}">Sign in</a>{% endif %}</li>
+        <li><a href="{% url 'catalogue:home' %}#coming-up">Releases<small>01</small></a></li>
+        <li><a href="{% url 'market:index' %}" {% if request.resolver_match.app_name == 'market' %}aria-current="page"{% endif %}>Market<small>02</small></a></li>
+        <li><a href="{% url 'catalogue:past_drops' %}" {% if request.resolver_match.url_name == 'past_drops' %}aria-current="page"{% endif %}>Past drops<small>03</small></a></li>
+        <li><a href="{% url 'catalogue:makers' %}" {% if request.resolver_match.url_name == 'makers' %}aria-current="page"{% endif %}>Artists<small>04</small></a></li>
+        <li><a href="{% url 'catalogue:interviews' %}" {% if 'interview' in request.resolver_match.url_name %}aria-current="page"{% endif %}>Interviews<small>05</small></a></li>
+        <li>{% if user.is_authenticated %}<a href="{% url 'accounts:account' %}">Following<small>06</small></a>{% else %}<a href="{% url 'accounts:sign_in' %}">Sign in<small>06</small></a>{% endif %}</li>
       </ul>
     </nav>
     <button class="menu-button" type="button" aria-haspopup="dialog" aria-controls="menu" data-menu-open>
@@ -43,10 +44,11 @@
       <nav aria-label="Menu">
         <ol class="menu__list">
           <li><a href="{% url 'catalogue:home' %}#coming-up"><span class="menu__num" aria-hidden="true">01</span> Releases</a></li>
-          <li><a href="{% url 'catalogue:past_drops' %}"><span class="menu__num" aria-hidden="true">02</span> Past drops</a></li>
-          <li><a href="{% url 'catalogue:makers' %}"><span class="menu__num" aria-hidden="true">03</span> Artists</a></li>
-          <li><a href="{% url 'catalogue:interviews' %}"><span class="menu__num" aria-hidden="true">04</span> Interviews</a></li>
-          <li><a href="{% url 'catalogue:about' %}"><span class="menu__num" aria-hidden="true">05</span> About</a></li>
+          <li><a href="{% url 'market:index' %}"><span class="menu__num" aria-hidden="true">02</span> Market</a></li>
+          <li><a href="{% url 'catalogue:past_drops' %}"><span class="menu__num" aria-hidden="true">03</span> Past drops</a></li>
+          <li><a href="{% url 'catalogue:makers' %}"><span class="menu__num" aria-hidden="true">04</span> Artists</a></li>
+          <li><a href="{% url 'catalogue:interviews' %}"><span class="menu__num" aria-hidden="true">05</span> Interviews</a></li>
+          <li><a href="{% url 'catalogue:about' %}"><span class="menu__num" aria-hidden="true">06</span> About</a></li>
         </ol>
       </nav>
       <p class="menu__foot">
@@ -71,16 +73,18 @@
 
   <footer class="site-footer grain">
     <div class="wrap">
-      <p class="site-footer__line display">Every release worth knowing.<br><span class="outline">Every drop remembered.</span></p>
+      <p class="site-footer__line serif-caps">Every release worth knowing.<br>Every drop remembered.</p>
       <div class="site-footer__cols">
-        <p>DROP is a curated guide, not a shop. Every release is chosen by hand, and you always buy directly from the artist, gallery or publisher.</p>
+        <p>DROP is a curated guide to new art releases, and a market for collectors. Every release and every listing is chosen by hand.</p>
         <ul>
+          <li><a href="{% url 'market:index' %}">The market</a></li>
           <li><a href="{% url 'catalogue:past_drops' %}">Past drops</a></li>
           <li><a href="{% url 'catalogue:makers' %}">Artists, galleries &amp; publishers</a></li>
           <li><a href="{% url 'catalogue:interviews' %}">Interviews</a></li>
           <li><a href="{% url 'catalogue:about' %}">About DROP</a></li>
         </ul>
       </div>
+      <p class="site-footer__giant" aria-hidden="true">DROP</p>
       <p class="site-footer__small">Times are shown in your own time zone.{% if SHOW_SAMPLE_NOTE %} Sample content: all artists, galleries and releases here are fictional.{% endif %}</p>
     </div>
   </footer>

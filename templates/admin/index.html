@@ -26,6 +26,10 @@
       <tr><td><a href="{% url 'admin:catalogue_interview_change' i.pk %}">{{ i.title }}</a></td><td>Interview</td><td>Added by hand</td>
         <td>{% with p=i.publish_problems %}{% if p %}{{ p|join:" " }}{% else %}Ready{% endif %}{% endwith %}</td></tr>
     {% endfor %}
+    {% for l in queue.listings %}
+      <tr><td><a href="{% url 'admin:market_listing_change' l.pk %}">{{ l.release.title }} {{ l.edition_number }}</a><br><small>{{ l.seller_name }} · {{ l.price_text }}</small></td><td>Market listing ({{ l.get_kind_display }})</td><td>{{ l.get_seller_kind_display }}</td>
+        <td>{% with p=l.publish_problems %}{% if p %}{{ p|join:" " }}{% else %}Ready{% endif %}{% endwith %}</td></tr>
+    {% endfor %}
     </tbody>
   </table>
   <p style="padding:.75rem 1rem 0"><small>Open an item to check and edit it, then set its status to “Approved” — or tick items in a list and choose “Approve” from the actions menu. Every image needs a description before anything can go live.</small></p>

@@ -1,22 +1,35 @@
 {% extends "base.html" %}
 {% load drop %}
-{% block header_tone %}dark{% endblock %}
+{% block body_class %}home{% endblock %}
+{% block header_tone %}light{% endblock %}
 {% block content %}
 
+{# 1 — Opening: the giant wordmark, edge to edge (Santalarch) #}
+<section class="opening" aria-labelledby="opening-title">
+  <h1 class="opening__word" id="opening-title" data-rise>DROP</h1>
+  <div class="opening__row">
+    <p class="opening__line">New art releases, editions and objects — chosen by hand, remembered forever, and now bought and sold by collectors.</p>
+    <p><span class="counter">01</span>Releases before they land</p>
+    <p><span class="counter">02</span>Reminders for who you follow</p>
+    <p><span class="counter">03</span>The record of every drop</p>
+    <p><span class="counter">04</span>A market for collectors</p>
+  </div>
+</section>
+
+{# 2 — Now showing: featured releases staged in rooms #}
 {% if featured %}
-<section class="premiere grain" data-premiere data-interval="7000" aria-roledescription="carousel" aria-label="Premieres: featured releases">
+<section class="premiere grain" data-premiere data-interval="7000" aria-roledescription="carousel" aria-label="Now showing: featured releases">
   <div class="premiere__track">
-    {% for release in featured %}{% with image=release.lead_image parts=release.artist.name|split_name %}
+    {% for release in featured %}{% with image=release.scene_image %}
     <article class="premiere__slide{% if forloop.first %} is-current{% endif %}" aria-roledescription="slide" aria-label="{{ forloop.counter }} of {{ featured|length }}">
       <div class="premiere__media">
-        {% if image %}<img src="{{ image.image.url }}" alt="" {% if forloop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %} decoding="async">{% endif %}
+        {% if image %}<img src="{{ image.image.url }}" alt="{{ image.alt_text }}" {% if forloop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %} decoding="async">{% endif %}
       </div>
-      {% if image %}<img class="premiere__art" src="{{ image.image.url }}" alt="{{ image.alt_text }}" {% if image.width %}width="{{ image.width }}" height="{{ image.height }}"{% endif %} {% if not forloop.first %}loading="lazy"{% endif %} decoding="async">{% endif %}
       <div class="premiere__copy">
         <div>
-          <p class="kicker">Premiere · {% if release.is_upcoming %}Goes live {% when release.release_at 'full' %}{% else %}Released {% when release.release_at 'full' %}{% endif %}</p>
-          <h2 class="premiere__title display" data-letters>{{ release.title }}</h2>
-          <p class="premiere__artist">{{ parts|first_item }} <span class="outline">{{ parts|second_item }}</span></p>
+          <p class="kicker">Now showing · {% if release.is_upcoming %}Goes live {% when release.release_at 'full' %}{% else %}Released {% when release.release_at 'full' %}{% endif %}</p>
+          <h2 class="premiere__title" data-letters>{{ release.title }}</h2>
+          <p class="premiere__artist">{{ release.artist.name }}</p>
           <p class="premiere__meta">{{ release.get_format_display }}{% if release.edition_size %} · <strong>Edition of {{ release.edition_size }}</strong>{% endif %}{% if release.presented_by %} · {{ release.presented_by.name }}{% endif %} · <span class="quiet">{{ release|money }}</span></p>
         </div>
         <div class="premiere__aside">
@@ -27,7 +40,7 @@
     {% endwith %}{% endfor %}
   </div>
   <div class="premiere__controls">
-    <p class="counter mb-0"><span data-current>01</span> — {{ featured|length|pad2 }}</p>
+    <p class="counter mb-0"><span data-current>01</span> / {{ featured|length|pad2 }}</p>
     <div class="premiere__progress" aria-hidden="true"><span></span></div>
     <button class="icon-btn" type="button" data-pause aria-pressed="false" aria-label="Pause slideshow">❚❚</button>
     <button class="icon-btn" type="button" data-prev aria-label="Previous release">←</button>
@@ -37,57 +50,115 @@
 </section>
 {% endif %}
 
-<div class="manifesto">
-  <p class="kicker">Curated, not a marketplace</p>
-  <p>New art releases, editions and objects, chosen by hand. Follow the artists you love, get a reminder before they drop — then buy straight from the artist, gallery or publisher.</p>
-</div>
+{# 3 — Prologue: the manifesto lights up as you read (Sondaven) #}
+<section class="prologue grain" aria-labelledby="prologue-title">
+  <div class="wrap">
+    <h2 class="chapter" id="prologue-title">Prologue</h2>
+    <p class="prologue__text serif-caps" data-light>Every week, somewhere, an artist releases something you will wish you had bought. DROP finds it, tells you before it lands, and keeps the record long after it has gone.</p>
+    <p class="prologue__sign kicker">Curated, not a free-for-all</p>
+  </div>
+</section>
 
+{# 4 — Chapter one: coming up #}
 <section class="section" id="coming-up" aria-labelledby="coming-up-title">
   <div class="wrap">
-    <header class="section-head">
-      <h2 class="section-head__title display reveal" id="coming-up-title"><span>Coming</span> <span class="outline">up</span></h2>
-      <p class="section-head__aside reveal" style="--delay:.15s">{{ upcoming|length }} release{{ upcoming|length|pluralize }} on the way. Times are in your time zone.</p>
+    <header class="chapter-head">
+      <p class="chapter" aria-hidden="true">Chapter one</p>
+      <h2 class="chapter-head__title serif-caps reveal" id="coming-up-title">Coming up</h2>
+      <p class="chapter-head__aside reveal">{{ upcoming|length }} release{{ upcoming|length|pluralize }} on the way. Times are in your time zone.</p>
     </header>
     {% if upcoming %}
       <div class="sequence">
         {% for release in upcoming %}{% include "catalogue/partials/feature.html" with number=forloop.counter total=upcoming|length %}{% endfor %}
       </div>
     {% else %}
-      <p class="empty">Nothing announced for the next few weeks yet. The record of past drops is below.</p>
+      <p class="empty">Nothing announced for the next few weeks yet.</p>
     {% endif %}
   </div>
 </section>
 
+{# 5 — Kinetic words (Santalarch) #}
+<section class="kinetic dark" data-kinetic aria-labelledby="kinetic-title">
+  <div class="kinetic__words" aria-hidden="true">
+    <span style="--x:4%;--y:10%;--s:2.6rem;--r:-14deg;--v:120px">Discover</span>
+    <span class="serif" style="--x:58%;--y:6%;--s:1.6rem;--r:-8deg;--v:-90px;--o:.25">editions</span>
+    <span style="--x:70%;--y:22%;--s:3.4rem;--r:-16deg;--v:160px;--o:.5">Follow</span>
+    <span class="serif" style="--x:12%;--y:30%;--s:1.4rem;--r:-10deg;--v:-60px;--o:.22">prints</span>
+    <span style="--x:30%;--y:16%;--s:1.2rem;--r:-18deg;--v:70px;--o:.2">Notice</span>
+    <span style="--x:-4%;--y:58%;--s:3.8rem;--r:-12deg;--v:-140px;--o:.45">Remember</span>
+    <span class="serif" style="--x:62%;--y:64%;--s:2rem;--r:-10deg;--v:110px;--o:.3">objects</span>
+    <span style="--x:40%;--y:80%;--s:3rem;--r:-15deg;--v:-100px;--o:.4">Collect</span>
+    <span style="--x:76%;--y:84%;--s:1.5rem;--r:-9deg;--v:80px;--o:.25">Resell</span>
+    <span class="serif" style="--x:8%;--y:86%;--s:1.3rem;--r:-13deg;--v:60px;--o:.2">keep</span>
+    <span style="--x:84%;--y:44%;--s:1.2rem;--r:-20deg;--v:-50px;--o:.2">Drop</span>
+  </div>
+  <div class="kinetic__title">
+    <h2 class="display" id="kinetic-title">Never miss <span class="outline">the drop</span></h2>
+    <p>Follow the artists, galleries and publishers you love. We'll email you a day and an hour before they release.</p>
+    <p><a class="btn btn--solid" href="{% if user.is_authenticated %}{% url 'catalogue:makers' %}{% else %}{% url 'accounts:sign_in' %}{% endif %}">{% if user.is_authenticated %}Find artists to follow{% else %}Sign in to follow{% endif %}</a></p>
+  </div>
+</section>
+
+{# 6 — A wall of new work (Pictoric) #}
 {% if just_dropped %}
-<section class="section dark grain" aria-labelledby="just-title">
-  <div class="wrap" style="position:relative; z-index:4">
+<section class="section wall" aria-labelledby="wall-title">
+  <div class="circles" aria-hidden="true">
+    <span style="--d:26rem;--x:-8rem;--y:4rem;--n:0"></span>
+    <span class="sun" style="--d:14rem;--x:62%;--y:2rem;--n:1"></span>
+    <span style="--d:34rem;--x:70%;--y:40%;--n:2"></span>
+    <span class="sun" style="--d:9rem;--x:18%;--y:62%;--n:3"></span>
+  </div>
+  <div class="wrap">
     <header class="section-head">
-      <h2 class="section-head__title display reveal" id="just-title"><span>Just</span> <span class="outline">dropped</span></h2>
-      <p class="section-head__aside reveal">Released in the last two weeks. Some are still available from the seller.</p>
+      <h2 class="loud reveal" id="wall-title">Just dropped</h2>
+      <p class="section-head__aside reveal">Released in the last two weeks, credited to the artist every time. Some are still available from the seller.</p>
     </header>
     <div class="mosaic">
-      {% for release in just_dropped %}{% include "catalogue/partials/tile.html" with image=release.lead_image show_when=True %}{% endfor %}
+      {% for release in just_dropped %}{% include "catalogue/partials/tile.html" with image=release.lead_image show_when=True sticker=True %}{% endfor %}
     </div>
   </div>
 </section>
 {% endif %}
 
+{# 7 — The market (Santalarch starkness) #}
+<section class="market-band" aria-labelledby="market-title">
+  <p class="giant" aria-hidden="true">Market</p>
+  <div class="wrap">
+    <div class="market-band__intro">
+      <div>
+        <p class="soon">Checkout opens soon</p>
+        <h2 class="serif-caps" id="market-title" style="font-size:clamp(2rem,6vw,3.75rem);margin-top:1rem">Buy new. Resell the ones that got away.</h2>
+      </div>
+      <p class="mb-0">New releases sold straight from artists, galleries and publishers — and sold-out pieces resold by collectors, with every listing checked by us and priced against the record.</p>
+    </div>
+    {% if listings %}
+    <div class="listing-grid">
+      {% for listing in listings %}{% include "market/partials/card.html" %}{% endfor %}
+    </div>
+    {% endif %}
+    <p style="padding-block:3rem 5rem"><a class="btn btn--solid" href="{% url 'market:index' %}">Enter the market</a> <a class="arrow-link" style="margin-left:1rem" href="{% url 'market:sell' %}">Selling a piece? →</a></p>
+  </div>
+</section>
+
 {% if interview %}{% with maker=interview.maker %}
 <section class="interview-feature grain" aria-labelledby="interview-title">
   {% if interview.hero %}<div class="interview-feature__img"><img src="{{ interview.hero.url }}" alt="{{ interview.hero_alt }}" loading="lazy"></div>{% endif %}
   <div class="interview-feature__copy wrap">
-    <p class="kicker reveal">In conversation · {{ maker.name }}</p>
+    <p class="chapter reveal" style="justify-content:flex-start">In conversation</p>
     {% if interview.pull_quote %}<p class="pull-quote reveal">{{ interview.pull_quote }}</p>{% endif %}
+    <p class="kicker reveal">{{ maker.name }}</p>
     <h2 class="reveal" id="interview-title"><a class="btn" href="{{ interview.get_absolute_url }}">Read: {{ interview.title }}</a></h2>
   </div>
 </section>
 {% endwith %}{% endif %}
 
-<section class="section white" aria-labelledby="record-title">
+{# 8 — The record (big numbers on sand) #}
+<section class="section sand" aria-labelledby="record-title">
   <div class="wrap">
-    <header class="section-head">
-      <h2 class="section-head__title display reveal" id="record-title"><span>The</span> <span class="outline">record</span></h2>
-      <p class="section-head__aside reveal">Every drop on DROP is kept: date, original price, how fast it went, and a link back.</p>
+    <header class="chapter-head">
+      <p class="chapter" aria-hidden="true">The record</p>
+      <h2 class="chapter-head__title serif-caps reveal" id="record-title">Every drop, remembered</h2>
+      <p class="chapter-head__aside reveal">The date, the original price, how fast it went — and what it resells for now.</p>
     </header>
     <div class="figures figures--4">
       <p class="figure reveal"><span class="figure__num">{{ stats.total }}</span><span class="figure__label">Drops recorded</span></p>
@@ -95,34 +166,22 @@
       <p class="figure reveal" style="--delay:.16s"><span class="figure__num">{% if stats.median %}{{ stats.median|duration_words }}{% else %}—{% endif %}</span><span class="figure__label">Typical time to sell out</span></p>
       <p class="figure reveal" style="--delay:.24s"><span class="figure__num">{{ stats.makers }}</span><span class="figure__label">Artists</span></p>
     </div>
-    <p class="reveal"><a class="btn btn--solid" href="{% url 'catalogue:past_drops' %}">Browse past drops</a></p>
+    <p class="reveal" style="text-align:center;margin-top:3rem"><a class="btn btn--solid" href="{% url 'catalogue:past_drops' %}">Browse past drops</a></p>
   </div>
 </section>
 
-{% if wall %}
-<section class="section" aria-labelledby="wall-title">
-  <div class="wrap">
-    <header class="section-head">
-      <h2 class="section-head__title display reveal" id="wall-title"><span>On the</span> <span class="outline">wall</span></h2>
-      <p class="section-head__aside reveal">Artists we follow closely. <a href="{% url 'catalogue:makers' %}">See everyone</a>.</p>
-    </header>
-    <div class="mosaic">
-      {% for item in wall %}{% include "catalogue/partials/tile.html" with release=item.release image=item.image %}{% endfor %}
-    </div>
-  </div>
-</section>
-{% endif %}
-
-<section class="section white" aria-labelledby="how-title">
+{# 9 — How it works, numbered (Santalarch) #}
+<section class="section" aria-labelledby="how-title">
   <div class="wrap">
     <header class="section-head">
       <h2 class="section-head__title display reveal" id="how-title"><span>How</span> <span class="outline">it works</span></h2>
     </header>
-    <ol class="steps">
+    <ol class="steps steps--5">
       <li class="step reveal"><span class="counter">00</span><div><h3 class="step__title">We look</h3><p>Across studios, galleries and publishers, for releases worth your attention.</p></div></li>
-      <li class="step reveal" style="--delay:.08s"><span class="counter">01</span><div><h3 class="step__title">We choose</h3><p>Every release is checked and approved by hand. Quality over volume.</p></div></li>
-      <li class="step reveal" style="--delay:.16s"><span class="counter">02</span><div><h3 class="step__title">You follow</h3><p>Follow artists, galleries and publishers. We'll email you before they drop.</p></div></li>
-      <li class="step reveal" style="--delay:.24s"><span class="counter">03</span><div><h3 class="step__title">You buy direct</h3><p>DROP doesn't sell anything. We send you straight to the seller's own shop.</p></div></li>
+      <li class="step reveal" style="--delay:.06s"><span class="counter">01</span><div><h3 class="step__title">We choose</h3><p>Every release and every listing is checked and approved by hand.</p></div></li>
+      <li class="step reveal" style="--delay:.12s"><span class="counter">02</span><div><h3 class="step__title">You follow</h3><p>Follow artists, galleries and publishers. We'll email you before they drop.</p></div></li>
+      <li class="step reveal" style="--delay:.18s"><span class="counter">03</span><div><h3 class="step__title">You collect</h3><p>Buy from the seller's shop or, soon, right here on DROP.</p></div></li>
+      <li class="step reveal" style="--delay:.24s"><span class="counter">04</span><div><h3 class="step__title">You resell</h3><p>When it's time to let a piece go, list it for collectors who missed it.</p></div></li>
     </ol>
   </div>
 </section>

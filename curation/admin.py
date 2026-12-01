@@ -8,6 +8,7 @@ from django.urls import reverse
 from django.utils.http import urlencode
 
 from catalogue.models import Interview, Maker, Release
+from market.models import Listing
 
 _original_index = admin.site.index
 
@@ -17,6 +18,7 @@ def queue_index(request, extra_context=None):
         "releases": Release.objects.waiting().select_related("artist").prefetch_related("images").order_by("release_at"),
         "makers": Maker.objects.waiting(),
         "interviews": Interview.objects.waiting().select_related("maker"),
+        "listings": Listing.objects.waiting().select_related("release"),
     }
     queue["count"] = sum(q.count() for q in queue.values())
     return _original_index(request, {**(extra_context or {}), "queue": queue})

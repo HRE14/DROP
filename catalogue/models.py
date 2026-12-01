@@ -182,6 +182,13 @@ class Release(Curated):
         return images[0] if images else None
 
     @property
+    def scene_image(self):
+        """The work shown in a room, if there is one; otherwise the lead image."""
+        images = list(self.images.all())
+        room = next((i for i in images if i.caption.lower().startswith("in the room")), None)
+        return room or (images[0] if images else None)
+
+    @property
     def currency_symbol(self):
         return {"GBP": "£", "EUR": "€", "USD": "$", "JPY": "¥"}.get(self.currency, self.currency + " ")
 

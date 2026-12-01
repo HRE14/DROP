@@ -114,6 +114,7 @@ class ReleaseImageInline(admin.StackedInline):
 
 @admin.register(Release)
 class ReleaseAdmin(CuratedAdmin):
+    # search_fields above also powers the release picker on market listings.
     list_display = ["thumb", "title", "artist", "release_at", "status_badge", "readiness", "origin", "featured", "sold_out"]
     list_display_links = ["thumb", "title"]
     list_filter = ["review_status", "origin", "format", "featured", "sold_out"]

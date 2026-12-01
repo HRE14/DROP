@@ -1,8 +1,8 @@
 # DROP — Product Requirements
 
-**Version:** 1.1 (agreed 2026-12-01; updated with motion reference and FairArt findings)
+**Version:** 1.2 (2026-12-01: marketplace brought forward; design blends all four references)
 **Owner:** HRE14
-**Status:** Agreed for first release. Not yet built.
+**Status:** First release built locally; marketplace designed, checkout next.
 
 ---
 
@@ -38,6 +38,10 @@ Release announcements are scattered across Instagram, newsletters and gallery we
 - Accounts with follow and email reminders.
 - Past-drops archive: date, original price, sold-out status, link.
 - A small set of artist interviews at launch.
+- **Marketplace (brought forward from phase 2, decided 2026-12-01):** both
+  - **new releases sold on DROP** by artists, galleries and publishers, and
+  - **collector resale** of pieces they own.
+  Every listing is curated (review queue, like everything else), shows its provenance, and is priced beside the original release from the record. **Payments: Stripe Connect** (splits each sale between seller and DROP's fee, checks sellers' identity, pays out to their bank). **Stage 1 (done):** listings, market pages and the selling flow designed, with fictional sample listings. **Stage 2 (next):** checkout, offers and payouts in Stripe's test mode; going live waits for seller and buyer terms, fees and legal advice.
 
 ### 6a. Look and feel
 - **Editorial, not a marketplace:** reads like an art magazine or gallery catalogue, not a listings site. No crowded grids of price tags.
@@ -54,6 +58,11 @@ Release announcements are scattered across Instagram, newsletters and gallery we
   - header shrinks to a compact "Menu" button on scroll.
   - Built with plain CSS where possible to keep phones fast; all of it off under reduced-motion settings.
 - **Type and colour cues:** mix solid and outlined display type for headlines and artist names; a rich, moody colour for brand sections with clean white sections for artwork; prices small and quiet.
+- **How the four references are blended** (agreed 2026-12-01 — no single reference leads):
+  - opening: a giant DROP wordmark bleeding off the screen, minimal numbered navigation, drifting "kinetic" words (Santalarch);
+  - a "Prologue" manifesto in serif capitals that lights up word by word, ✦ chapter markers, sand and charcoal (Sondaven);
+  - a warm "Just dropped" wall in a heavy condensed headline with soft circles and yellow stickers, artist credit under every image (Pictoric);
+  - featured works shown framed in rooms, big numbers with small labels (Lougher).
 - **References** (all four count; each brings something different):
   - [Sondaven](https://sondaven.com/en) — **the cinematic approach:** full-width imagery and renders, long immersive scroll, smooth section transitions, big display headings, big numerals with small labels for data, numbered gallery counters (00 / 00).
   - [Lougher Contemporary](https://www.loughercontemporary.com/) — **motion and art presentation:** film grain, slide-up reveals, letter reveals, slide progress bar, solid/outlined type, numbered artwork cards, big-number stats, quiet prices.
@@ -74,7 +83,7 @@ Release announcements are scattered across Instagram, newsletters and gallery we
 - **How DROP differs:** curated and editorial rather than a trading platform; designed around discovery and storytelling first, with the marketplace as a later phase. This difference must be visible on the first screen.
 
 ## 7. Left out of the first release
-- **Marketplace** (selling, offers, payments) — **phase 2**.
+- ~~Marketplace — phase 2~~ — brought forward; see §6.
 - Collection upload and valuation tracking — **phase 3**.
 - Artists or galleries submitting their own releases.
 - A regular interview series, comments, social features.

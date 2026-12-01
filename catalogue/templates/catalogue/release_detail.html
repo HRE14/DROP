@@ -49,6 +49,12 @@
         {% endif %}
         {% with maker=release.artist %}{% if maker.pk in following %}{% include "partials/follow_button.html" with is_following=True %}{% else %}{% include "partials/follow_button.html" with is_following=False %}{% endif %}{% endwith %}
       </div>
+      {% if listings %}
+        <div class="callout">
+          <p class="kicker">On the DROP market</p>
+          {% for l in listings %}<p><a href="{{ l.get_absolute_url }}">{{ l.get_kind_display }}{% if l.edition_number %} · {{ l.edition_number }}{% endif %} — {{ l.price_text }}</a></p>{% endfor %}
+        </div>
+      {% endif %}
       {% if release.is_upcoming %}
         <p class="quiet">Follow {{ release.artist.name }} and we'll email you before this goes live. DROP doesn't sell anything — you buy directly from {{ release.shop_name|default:"the seller" }}.</p>
       {% endif %}

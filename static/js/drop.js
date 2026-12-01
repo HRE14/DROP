@@ -87,6 +87,61 @@
     menu.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => menu.close()));
   }
 
+  /* 7. Giant wordmark letters rise into place (Santalarch) --------------- */
+  document.querySelectorAll("[data-rise]").forEach((el) => {
+    const text = el.textContent.trim();
+    el.setAttribute("aria-label", text);
+    el.textContent = "";
+    [...text].forEach((ch, i) => {
+      const clip = document.createElement("span");
+      clip.className = "clip";
+      clip.setAttribute("aria-hidden", "true");
+      const s = document.createElement("span");
+      s.className = "ch";
+      s.style.setProperty("--i", i);
+      s.textContent = ch;
+      clip.append(s);
+      el.append(clip);
+    });
+  });
+
+  /* 8. A manifesto that lights up word by word as you read (Sondaven) ---- */
+  document.querySelectorAll("[data-light]").forEach((el) => {
+    const words = el.textContent.trim().split(/\s+/);
+    el.textContent = "";
+    el.classList.add("light-words");
+    const spans = words.map((w, i) => {
+      const s = document.createElement("span");
+      s.className = "w";
+      s.textContent = w;
+      el.append(s, i < words.length - 1 ? " " : "");
+      return s;
+    });
+    if (!motion) { spans.forEach((s) => s.classList.add("lit")); return; }
+    const update = () => {
+      const r = el.getBoundingClientRect();
+      const vh = window.innerHeight;
+      // Fully lit by the time the text's middle reaches 55% of the screen.
+      const p = Math.min(1, Math.max(0, (vh * 0.9 - r.top) / (vh * 0.9 - vh * 0.55 + r.height / 2)));
+      const n = Math.round(p * spans.length);
+      spans.forEach((s, i) => s.classList.toggle("lit", i < n));
+    };
+    window.addEventListener("scroll", () => requestAnimationFrame(update), { passive: true });
+    update();
+  });
+
+  /* 9. Kinetic words drift at different speeds as you scroll (Santalarch) */
+  document.querySelectorAll("[data-kinetic]").forEach((el) => {
+    if (!motion) return;
+    const update = () => {
+      const r = el.getBoundingClientRect();
+      const p = (window.innerHeight - r.top) / (window.innerHeight + r.height); // 0 → 1 across the screen
+      el.style.setProperty("--p", (p * 2 - 1).toFixed(3));
+    };
+    window.addEventListener("scroll", () => requestAnimationFrame(update), { passive: true });
+    update();
+  });
+
   /* 6. Premiere slider: numbered, thin progress bar, pausable ------------ */
   document.querySelectorAll("[data-premiere]").forEach((root) => {
     const track = root.querySelector(".premiere__track");

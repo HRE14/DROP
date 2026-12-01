@@ -9,6 +9,7 @@ Dates are relative to today, so there is always something "coming up".
 """
 import io
 import random
+from decimal import Decimal
 from datetime import timedelta
 
 from django.core.files.base import ContentFile
@@ -18,8 +19,9 @@ from django.utils import timezone
 from django.utils.text import slugify
 
 from accounts.models import User
-from catalogue.artgen import detail, paint
+from catalogue.artgen import detail, in_room, paint
 from catalogue.models import Interview, Maker, Origin, Release, ReleaseImage, ReviewStatus
+from market.models import Listing
 
 ARTISTS = [
     ("Ilse Marrow", "Margate", "colour_field", "ember",
@@ -123,6 +125,7 @@ class Command(BaseCommand):
         rng = random.Random(14)
         now = timezone.now().replace(minute=0, second=0, microsecond=0)
         if reset:
+            Listing.objects.all().delete()
             ReleaseImage.objects.all().delete()
             Interview.objects.all().delete()
             Release.objects.all().delete()
@@ -183,6 +186,13 @@ class Command(BaseCommand):
                 ri.image.save(f"{slug}.jpg", _jpeg(img), save=False)
                 ri.width, ri.height = img.size
                 ri.save()
+                if i in featured_idx or (0 <= days and i % 2 == 0) or i in (13, 15):
+                    scene, scene_desc = in_room(img, random.Random(2000 + i))
+                    ri3 = ReleaseImage(release=release, order=5, caption="In the room",
+                                       alt_text=f"{title} by {artist.name}. {scene_desc}")
+                    ri3.image.save(f"{slug}-room.jpg", _jpeg(scene), save=False)
+                    ri3.width, ri3.height = scene.size
+                    ri3.save()
                 if i % 3 == 0:
                     d = detail(img, rng)
                     ri2 = ReleaseImage(release=release, order=1, caption="Detail",
@@ -219,6 +229,30 @@ class Command(BaseCommand):
             ri.image.save("first-light.jpg", _jpeg(img), save=False)
             ri.width, ri.height = img.size
             ri.save()
+
+        # Market: new releases sold on DROP, and collector resales of past drops.
+        Listing.objects.all().delete()
+        upcoming = list(Release.objects.public().filter(release_at__gt=now).order_by("release_at")[:3])
+        for r in upcoming:
+            seller = r.presented_by
+            Listing.objects.create(
+                release=r, kind=Listing.Kind.NEW,
+                seller_kind=seller.kind if seller else Listing.SellerKind.ARTIST,
+                seller_name=seller.name if seller else r.artist.name,
+                condition=Listing.Condition.NEW, asking_price=r.price, edition_number="",
+                accepts_offers=False, listed_at=now, **approved)
+        sold = list(Release.objects.public().filter(release_at__lte=now, sold_out=True).order_by("-release_at")[:7])
+        towns = ["Leeds", "Bristol", "Glasgow", "Lisbon", "Brooklyn", "Hastings", "Copenhagen"]
+        for n, r in enumerate(sold):
+            markup = Decimal(str(rng.choice([1.4, 1.8, 2.2, 2.6, 3.1])))
+            Listing.objects.create(
+                release=r, kind=Listing.Kind.RESALE, seller_kind=Listing.SellerKind.COLLECTOR,
+                seller_name=f"Private collector, {towns[n % len(towns)]}",
+                edition_number=f"{rng.randint(1, r.edition_size or 10)}/{r.edition_size}" if r.edition_size else "Unique",
+                condition=rng.choice([Listing.Condition.MINT, Listing.Condition.EXCELLENT, Listing.Condition.GOOD]),
+                framed=rng.random() < 0.4, asking_price=(r.price * markup).quantize(Decimal("10")),
+                provenance=f"Bought on release day from {r.shop_name}. Original receipt and signed certificate included.",
+                listed_at=now - timedelta(days=rng.randint(1, 30)), **approved)
 
         if curator and not User.objects.filter(email=curator).exists():
             User.objects.create_superuser(email=curator)

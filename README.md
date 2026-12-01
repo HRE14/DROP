@@ -1,6 +1,6 @@
 # DROP
 
-A curated, editorial guide to new art releases, limited editions and collectible objects — with reminders before followed releases go live, and a record of every past drop. Not a shop: every release links straight to the seller.
+A curated, editorial guide to new art releases, limited editions and collectible objects — with reminders before followed releases go live, a record of every past drop, and a market where collectors buy new releases and resell what they own.
 
 The agreed specification is [PRD.md](PRD.md).
 
@@ -10,6 +10,7 @@ The agreed specification is [PRD.md](PRD.md).
 - **Accounts**: sign in with an emailed one-time link (no passwords). Follow artists, galleries and publishers; choose reminders a day and/or an hour before; pause them at any time.
 - **Reminders**: `manage.py send_reminders` emails followers before releases go live, in each person's own time zone, never twice.
 - **Curation desk** at `/curate/`: the home page is the review queue. Nothing is public until approved, and nothing can be approved while an image is missing its written description. The curator signs in with the same emailed link.
+- **Market** at `/market/` (designed; checkout comes next with Stripe Connect): new releases sold by artists, galleries and publishers, and collector resales — each listing curated, with provenance and the original price from the record.
 - **Imports**: `manage.py import_feed <file.json>` puts releases from a permitted source feed into the review queue, keeping the source link and collection date. Images are never downloaded automatically.
 
 ## Running it on your Mac

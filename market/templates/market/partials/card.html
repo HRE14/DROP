@@ -1,0 +1,10 @@
+{# A market listing card: artwork, artist credit, edition, price against the original. #}
+{% with release=listing.release image=listing.release.lead_image %}
+<a class="listing-card reveal" href="{{ listing.get_absolute_url }}">
+  <span class="listing-card__img">{% if image %}<img src="{{ image.image.url }}" alt="{{ image.alt_text }}" loading="lazy" decoding="async" {% if image.width %}width="{{ image.width }}" height="{{ image.height }}"{% endif %}>{% endif %}</span>
+  <span class="listing-card__meta"><span class="kicker">{{ listing.get_kind_display }}</span><span class="counter">{% if listing.edition_number %}{{ listing.edition_number }}{% else %}Ed. of {{ release.edition_size }}{% endif %}</span></span>
+  <span class="listing-card__title">{{ release.title }}</span>
+  <span class="quiet" style="margin-top:-.4rem">{{ release.artist.name }} · {{ listing.seller_name }}</span>
+  <span><span class="listing-card__price">{{ listing.price_text }}</span>{% if listing.kind == "resale" and listing.change_from_original is not None %} <span class="delta">{% if listing.change_from_original >= 0 %}+{% endif %}{{ listing.change_from_original }}% on the original price</span>{% endif %}</span>
+</a>
+{% endwith %}

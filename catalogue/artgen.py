@@ -237,3 +237,64 @@ SIZES = {"portrait": (1200, 1500), "landscape": (1500, 1100), "square": (1300, 1
 def paint(style, palette, orientation, seed):
     rng = random.Random(seed)
     return PAINTERS[style](SIZES[orientation], PALETTES[palette], rng)
+
+
+# --- Staging: show a work framed in a room, like a gallery photograph -----------
+ROOMS = [
+    {"name": "a warm limewashed wall", "wall": (214, 202, 182), "floor": (120, 92, 66), "frame": (36, 32, 28)},
+    {"name": "a pale grey wall", "wall": (226, 225, 221), "floor": (164, 150, 132), "frame": (198, 172, 132)},
+    {"name": "a deep charcoal wall", "wall": (58, 55, 52), "floor": (96, 80, 64), "frame": (20, 18, 17)},
+    {"name": "a soft sand wall", "wall": (201, 188, 158), "floor": (70, 58, 48), "frame": (240, 236, 228)},
+]
+
+
+def in_room(art, rng, size=(1800, 1200)):
+    """Return (scene, description) with `art` framed on a lit wall above a sideboard."""
+    w, h = size
+    room = rng.choice(ROOMS)
+    scene = Image.new("RGB", size, room["wall"])
+    d = ImageDraw.Draw(scene)
+    # Wall falls off into shadow at the edges.
+    for x in range(w):
+        k = 0.78 + 0.22 * math.sin(math.pi * x / w)
+        d.line([(x, 0), (x, h)], fill=tuple(int(c * k) for c in room["wall"]))
+    # Window light: a soft diagonal shaft across the wall.
+    light = Image.new("L", size, 0)
+    x0 = rng.uniform(0.05, 0.35) * w
+    ImageDraw.Draw(light).polygon([(x0, 0), (x0 + w * 0.32, 0), (x0 + w * 0.62, h), (x0 + w * 0.3, h)], fill=70)
+    light = light.filter(ImageFilter.GaussianBlur(w * 0.05))
+    scene.paste((255, 246, 228), (0, 0), light)
+    # Sideboard and floor.
+    board_top = int(h * 0.78)
+    d = ImageDraw.Draw(scene)
+    d.rectangle([0, int(h * 0.93), w, h], fill=tuple(int(c * 0.8) for c in room["floor"]))
+    bx0, bx1 = int(w * 0.18), int(w * 0.82)
+    d.rectangle([bx0, board_top, bx1, int(h * 0.93)], fill=room["floor"])
+    d.rectangle([bx0, board_top, bx1, board_top + 10], fill=tuple(min(255, int(c * 1.25)) for c in room["floor"]))
+    # The framed work, scaled to sit above the sideboard.
+    max_h, max_w = h * 0.56, w * 0.42
+    scale = min(max_h / art.height, max_w / art.width)
+    aw, ah = int(art.width * scale), int(art.height * scale)
+    mat, frame = int(min(aw, ah) * 0.07), 14
+    fw, fh = aw + 2 * (mat + frame), ah + 2 * (mat + frame)
+    fx, fy = (w - fw) // 2, int(board_top - fh - h * 0.07)
+    shadow = Image.new("L", size, 0)
+    ImageDraw.Draw(shadow).rectangle([fx + 18, fy + 26, fx + fw + 18, fy + fh + 26], fill=150)
+    shadow = shadow.filter(ImageFilter.GaussianBlur(22))
+    scene.paste((0, 0, 0), (0, 0), shadow)
+    d = ImageDraw.Draw(scene)
+    d.rectangle([fx, fy, fx + fw, fy + fh], fill=room["frame"])
+    d.rectangle([fx + frame, fy + frame, fx + fw - frame, fy + fh - frame], fill=(246, 244, 238))
+    scene.paste(art.resize((aw, ah), Image.LANCZOS), (fx + frame + mat, fy + frame + mat))
+    # A couple of objects on the sideboard.
+    vx = int(bx1 - w * 0.09)
+    vh, vw = int(h * 0.15), int(w * 0.03)
+    d.ellipse([vx - vw, board_top - vh * 0.75, vx + vw, board_top], fill=(70, 60, 52))
+    d.rectangle([vx - vw * 0.35, board_top - vh, vx + vw * 0.35, board_top - vh * 0.6], fill=(70, 60, 52))
+    stack_x = int(bx0 + w * 0.05)
+    for n, col in enumerate([(160, 64, 48), (226, 220, 206), (44, 60, 84)]):
+        d.rectangle([stack_x - n * 6, board_top - 22 * (n + 1), stack_x + 170 - n * 10, board_top - 22 * n], fill=col)
+    scene = _paper(scene, rng, 6)
+    desc = (f"The work shown framed, with a white mount, on {room['name']}, lit by soft window light, "
+            "above a low wooden sideboard with a stack of books and a dark ceramic vase.")
+    return scene, desc

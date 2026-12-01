@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}The market — DROP{% endblock %}
+{% block description %}New art releases sold by artists, galleries and publishers, and sold-out pieces resold by collectors — every listing checked and priced against the DROP record.{% endblock %}
+{% block content %}
+<section class="market-band" style="padding-top:var(--header-h)" aria-labelledby="market-title">
+  <h1 class="giant" id="market-title">Market</h1>
+  <div class="wrap">
+    <div class="market-band__intro">
+      <div>
+        <p class="soon">Checkout opens soon</p>
+        <p class="standfirst" style="margin-top:1rem">Buy new releases straight from the people who make them. Find the sold-out pieces you missed, resold by collectors.</p>
+      </div>
+      <p class="mb-0">Every listing is checked by DROP before it appears, with its provenance and the original release price from the record beside it. You can browse now; buying and selling open shortly.</p>
+    </div>
+  </div>
+</section>
+<div class="notice-bar" role="note"><strong>Preview.</strong> Listings shown are sample content. Checkout, offers and payouts arrive in the next stage.</div>
+<section class="wrap" style="padding-block:3rem 6rem" aria-label="Listings">
+  <nav class="tabs" aria-label="Filter listings">
+    <a href="{% url 'market:index' %}" {% if not kind %}aria-current="page"{% endif %}>Everything</a>
+    {% for v, l in kinds %}<a href="?kind={{ v }}" {% if kind == v %}aria-current="page"{% endif %}>{{ l }}s ({% if v == 'new' %}{{ counts.new }}{% else %}{{ counts.resale }}{% endif %})</a>{% endfor %}
+    <a href="{% url 'market:sell' %}">Sell a piece →</a>
+  </nav>
+  <div class="listing-grid">
+    {% for listing in listings %}{% include "market/partials/card.html" %}{% empty %}<p class="empty">Nothing listed here yet.</p>{% endfor %}
+  </div>
+</section>
+{% endblock %}

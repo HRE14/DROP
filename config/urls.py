@@ -10,6 +10,7 @@ admin.site.index_title = "Review queue"
 urlpatterns = [
     path("curate/", admin.site.urls),
     path("account/", include("accounts.urls")),
+    path("market/", include("market.urls")),
     path("", include("catalogue.urls")),
 ]
 

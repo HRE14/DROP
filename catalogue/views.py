@@ -55,7 +55,15 @@ def home(request):
         rel = next((r for r in artist.releases.all() if r.review_status == "approved" and r.images.all()), None)
         if rel:
             wall.append({"artist": artist, "release": rel, "image": rel.images.all()[0]})
+    from market.models import Listing
+
+    listings = list(
+        Listing.objects.public().filter(release__review_status="approved", state="available")
+        .select_related("release", "release__artist").prefetch_related("release__images")
+        .order_by("kind", "-listed_at")[:4]
+    )
     return render(request, "catalogue/home.html", {
+        "listings": listings,
         "featured": featured,
         "upcoming": upcoming,
         "just_dropped": just_dropped,
@@ -72,7 +80,10 @@ def release_detail(request, slug):
     following = {}
     if request.user.is_authenticated:
         following = set(request.user.following.values_list("maker_id", flat=True))
+    from market.models import Listing
+
     return render(request, "catalogue/release_detail.html", {
+        "listings": Listing.objects.public().filter(release=release, state="available"),
         "release": release,
         "images": images,
         "lead": images[0] if images else None,
