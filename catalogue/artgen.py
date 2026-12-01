@@ -414,3 +414,200 @@ def portrait(palette, seed, size=(1000, 1250)):
     desc = (f"Illustrated placeholder portrait: a cut-paper style profile silhouette facing right, {hair_phrase}, "
             f"in near-black against a {colour} backdrop.")
     return img, desc
+
+
+# --- Contemporary styles ------------------------------------------------------
+def _font(size):
+    from PIL import ImageFont
+
+    for path in ("/System/Library/Fonts/Supplemental/Arial Black.ttf",
+                 "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
+                 "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"):
+        try:
+            return ImageFont.truetype(path, size)
+        except OSError:
+            continue
+    try:
+        return ImageFont.load_default(size=size)
+    except TypeError:
+        return ImageFont.load_default()
+
+
+def aura(size, pal, rng):
+    """Soft airbrushed colour field: large blurred blooms melting into each other."""
+    w, h = size
+    img, (x0, y0, x1, y1) = _sheet(size, pal["ground"][1], 0.075, rng)
+    field = Image.new("RGB", (x1 - x0, y1 - y0), pal["c"][1])
+    fw, fh = field.size
+    for key in ("a", "b", "c", "a", "b"):
+        layer = Image.new("L", field.size, 0)
+        cx, cy = rng.uniform(0, fw), rng.uniform(0, fh)
+        r = rng.uniform(0.35, 0.6) * max(fw, fh)
+        ImageDraw.Draw(layer).ellipse([cx - r, cy - r, cx + r, cy + r], fill=rng.randint(150, 230))
+        layer = layer.filter(ImageFilter.GaussianBlur(r * 0.45))
+        field.paste(pal[key][1], (0, 0), layer)
+    field = field.filter(ImageFilter.GaussianBlur(6))
+    img.paste(field, (x0, y0))
+    desc = (f"An airbrushed colour field: soft, glowing blooms of {pal['a'][0]}, {pal['b'][0]} and {pal['c'][0]} "
+            f"melting into one another, printed with a narrow {pal['ground'][0]} border.")
+    return _paper(img, rng, 12), desc
+
+
+def gestural(size, pal, rng):
+    """Loose, layered brushstrokes with visible bristle marks."""
+    w, h = size
+    img = Image.new("RGB", size, pal["ground"][1])
+    keys = ["a", "b", "c", "a"]
+    for n in range(rng.randint(26, 40)):
+        col = pal[rng.choice(keys)][1]
+        layer = Image.new("L", size, 0)
+        d = ImageDraw.Draw(layer)
+        x, y = rng.uniform(-0.1, 1.0) * w, rng.uniform(0.05, 0.95) * h
+        ang = rng.uniform(-0.6, 0.6) + (math.pi if rng.random() < 0.3 else 0)
+        length, width = rng.uniform(0.25, 0.7) * w, rng.uniform(0.03, 0.09) * w
+        steps = 40
+        bend = rng.uniform(-0.8, 0.8)
+        for s in range(steps):
+            t = s / steps
+            a = ang + bend * t
+            px, py = x + math.cos(a) * length * t, y + math.sin(a) * length * t
+            r = width * (0.6 + 0.4 * math.sin(math.pi * t))
+            d.ellipse([px - r, py - r * 0.7, px + r, py + r * 0.7], fill=rng.randint(170, 235))
+        # bristle texture: streaks that thin the paint
+        tex = Image.effect_noise(size, 60).filter(ImageFilter.BoxBlur(1)).rotate(math.degrees(-ang), expand=False)
+        layer = ImageChops.multiply(layer, tex.point(lambda v: 120 + v // 2))
+        img.paste(col, (0, 0), layer.filter(ImageFilter.GaussianBlur(1.2)))
+    names = f"{pal['a'][0]}, {pal['b'][0]} and {pal['c'][0]}"
+    desc = (f"A gestural painting: loose, overlapping brushstrokes of {names} sweep across a {pal['ground'][0]} ground, "
+            "with dry-brush streaks where the paint thins.")
+    return _paper(img, rng, 10), desc
+
+
+def halftone(size, pal, rng):
+    """Risograph halftone: two overprinted inks in graded dot screens."""
+    w, h = size
+    img, (x0, y0, x1, y1) = _sheet(size, (246, 244, 238), 0.08, rng)
+    for key, off in (("a", (0, 0)), ("b", (rng.randint(6, 14), rng.randint(-8, 8)))):
+        ink = Image.new("RGB", size, (255, 255, 255))
+        d = ImageDraw.Draw(ink)
+        cell = rng.choice([16, 20, 24])
+        shape = rng.choice(["circle", "arch", "slab"])
+        cx, cy = rng.uniform(x0 + (x1 - x0) * 0.25, x1 - (x1 - x0) * 0.25), rng.uniform(y0 + (y1 - y0) * 0.3, y1 - (y1 - y0) * 0.3)
+        R = (x1 - x0) * rng.uniform(0.32, 0.45)
+        for gy in range(y0, y1, cell):
+            for gx in range(x0, x1, cell):
+                px, py = gx + cell / 2 + off[0], gy + cell / 2 + off[1]
+                if shape == "circle":
+                    inside = math.hypot(px - cx, py - cy) < R
+                    t = 1 - math.hypot(px - cx, py - cy) / R
+                elif shape == "arch":
+                    inside = abs(px - cx) < R * 0.7 and (py > cy or math.hypot(px - cx, py - cy) < R * 0.7) and py < y1 - cell
+                    t = (py - (cy - R * 0.7)) / (y1 - (cy - R * 0.7))
+                else:
+                    inside = (y0 + (y1 - y0) * 0.15) < py < (y0 + (y1 - y0) * 0.85) and abs(px - cx) < R * 0.6
+                    t = (px - (cx - R * 0.6)) / (R * 1.2)
+                if inside:
+                    rr = cell * 0.5 * max(0.12, min(1.0, 0.2 + t))
+                    d.ellipse([px - rr, py - rr, px + rr, py + rr], fill=pal[key][1])
+        img = ImageChops.multiply(img, ink)
+    desc = (f"A two-colour risograph print: graded halftone dots in {pal['a'][0]} and {pal['b'][0]} form overlapping shapes, "
+            "slightly out of register, so a darker third colour appears where the inks cross.")
+    return _paper(img, rng, 14), desc
+
+
+def line_drawing(size, pal, rng):
+    """A continuous single-line drawing of a face in profile, over flat colour shapes."""
+    w, h = size
+    img, (x0, y0, x1, y1) = _sheet(size, pal["ground"][1], 0.09, rng)
+    d = ImageDraw.Draw(img)
+    for key in ("b", "c"):
+        cx, cy = rng.uniform(x0, x1), rng.uniform(y0, y1)
+        r = (x1 - x0) * rng.uniform(0.18, 0.3)
+        d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=pal[key][1])
+    # a looping profile line, drawn as one smooth path
+    cxx, cyy, s = (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) * 0.32
+    face = [(-0.2, -1.0), (0.35, -0.85), (0.55, -0.35), (0.48, -0.1), (0.72, 0.1), (0.5, 0.22), (0.55, 0.38),
+            (0.42, 0.5), (0.5, 0.62), (0.3, 0.85), (-0.05, 0.95), (-0.3, 1.3), (-0.5, 0.6), (-0.7, 0.0),
+            (-0.55, -0.6), (-0.1, -0.35), (0.1, -0.5), (-0.15, -0.7)]
+    pts = [(cxx + (x + rng.uniform(-0.03, 0.03)) * s, cyy + (y + rng.uniform(-0.03, 0.03)) * s) for x, y in face]
+    path = _spline(pts, 18)
+    d.line(path + [path[0]], fill=pal["a"][1], width=max(5, w // 160), joint="curve")
+    desc = (f"A continuous single-line drawing of a face in profile in {pal['a'][0]}, looping over two flat circles "
+            f"of {pal['b'][0]} and {pal['c'][0]} on {pal['ground'][0]} paper.")
+    return _paper(img, rng, 9), desc
+
+
+PHRASES = [("STAY", "WITH", "THE", "LIGHT"), ("NOT", "YET", "GONE"), ("SLOW", "LOOKING"), ("HERE", "FOR", "NOW"),
+           ("EVERY", "THING", "AT", "ONCE"), ("KEEP", "THIS")]
+
+
+def text_print(size, pal, rng):
+    """A bold text-based screenprint: a short phrase stacked edge to edge."""
+    w, h = size
+    img, (x0, y0, x1, y1) = _sheet(size, pal["ground"][1], 0.08, rng)
+    d = ImageDraw.Draw(img)
+    d.rectangle([x0, y0, x1, y1], fill=pal["a"][1])
+    words = rng.choice(PHRASES)
+    lh = (y1 - y0) / len(words)
+    for n, word in enumerate(words):
+        fs = int(lh * 0.92)
+        f = _font(fs)
+        while d.textlength(word, font=f) > (x1 - x0) * 0.9 and fs > 20:
+            fs -= 6
+            f = _font(fs)
+        tw = d.textlength(word, font=f)
+        tx, ty = x0 + ((x1 - x0) - tw) / 2, y0 + n * lh + (lh - fs) / 2 - fs * 0.08
+        off = rng.randint(3, 9)
+        d.text((tx + off, ty + off), word, font=f, fill=pal["c"][1])
+        d.text((tx, ty), word, font=f, fill=pal["b"][1])
+    desc = (f"A text-based screenprint: the words “{' '.join(words)}” stacked in heavy capitals in {pal['b'][0]}, "
+            f"with a slightly offset {pal['c'][0]} shadow, on a solid {pal['a'][0]} ground.")
+    return _paper(img, rng, 10), desc
+
+
+def sculpture(size, pal, rng):
+    """A glossy, organic sculptural object on a plinth, studio-lit."""
+    w, h = size
+    img = Image.new("RGB", size)
+    d = ImageDraw.Draw(img)
+    wall = pal["ground"][1]
+    for y in range(h):
+        k = 0.82 + 0.18 * (1 - abs(y / h - 0.4))
+        d.line([(0, y), (w, y)], fill=tuple(int(c * k) for c in wall))
+    plinth_top = int(h * 0.7)
+    d.rectangle([w * 0.2, plinth_top, w * 0.8, h], fill=tuple(int(c * 0.9) for c in wall))
+    d.rectangle([w * 0.2, plinth_top, w * 0.8, plinth_top + 6], fill=tuple(min(255, int(c * 1.05)) for c in wall))
+    # the form: a few merged blobs
+    mask = Image.new("L", size, 0)
+    m = ImageDraw.Draw(mask)
+    cx, base = w * 0.5, plinth_top
+    for _ in range(rng.randint(4, 6)):
+        r = w * rng.uniform(0.08, 0.16)
+        bx, by = cx + rng.uniform(-0.12, 0.12) * w, base - r - rng.uniform(0, 0.32) * h
+        m.ellipse([bx - r, by - r, bx + r, by + r], fill=255)
+    mask = mask.filter(ImageFilter.GaussianBlur(w * 0.03)).point(lambda v: 255 if v > 110 else 0)
+    shadow = mask.filter(ImageFilter.GaussianBlur(w * 0.03)).point(lambda v: int(v * 0.5))
+    img.paste((0, 0, 0), (int(w * 0.03), int(h * 0.01)), shadow)
+    body = Image.new("RGB", size, pal["a"][1])
+    shade = Image.new("L", size, 0)
+    sd = ImageDraw.Draw(shade)
+    for x in range(w):
+        t = x / w
+        sd.line([(x, 0), (x, h)], fill=int(255 * (0.45 + 0.55 * math.cos((t - 0.38) * math.pi * 1.3) ** 2)))
+    dark = tuple(int(c * 0.35) for c in pal["a"][1])
+    img.paste(Image.composite(body, Image.new("RGB", size, dark), shade), (0, 0), mask)
+    # specular highlight
+    hl = Image.new("L", size, 0)
+    hx, hy = cx - w * 0.07, base - h * 0.32
+    ImageDraw.Draw(hl).ellipse([hx - w * 0.03, hy - h * 0.06, hx + w * 0.03, hy + h * 0.06], fill=200)
+    hl = ImageChops.multiply(hl.filter(ImageFilter.GaussianBlur(w * 0.015)), mask)
+    img.paste((255, 255, 255), (0, 0), hl)
+    desc = (f"A studio photograph of a glossy, organic sculpture in {pal['a'][0]}: swelling, rounded forms that "
+            f"merge into one another, standing on a plinth against a {pal['ground'][0]} wall, with a bright highlight on its surface.")
+    return _paper(img, rng, 5), desc
+
+
+PAINTERS.update({
+    "aura": aura, "gestural": gestural, "halftone": halftone,
+    "line": line_drawing, "text": text_print, "sculpture": sculpture,
+})

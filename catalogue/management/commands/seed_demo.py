@@ -25,32 +25,32 @@ from catalogue.models import Interview, Maker, Origin, Release, ReleaseImage, Re
 from market.models import Listing
 
 ARTISTS = [
-    ("Ilse Marrow", "Margate", "colour_field", "ember",
-     "Paints slow, glowing fields of colour and translates them into screenprints with up to twelve layers.",
+    ("Ilse Marrow", "Margate", "aura", "ember",
+     "Airbrushed colour fields that glow like late light, editioned as screenprints with up to twelve layers.",
      "Ilse Marrow trained as a textile printer before turning to painting. Her colour fields are built from thin, translucent layers, and her editions are printed by hand with the same patience.\n\nShe works from a former sail loft on the Kent coast."),
     ("Tomasz Weyl", "Łódź", "arcs", "tide",
      "Geometric prints built from quarter-circles and hard edges, somewhere between Bauhaus and harbour signage.",
      "Tomasz Weyl draws every composition on graph paper first. His prints borrow from maritime flags, municipal signage and the Bauhaus weaving workshop."),
-    ("Ada Fenwick-Oto", "Glasgow", "vessel", "clay",
-     "Hand-builds ceramic vessels in small, numbered runs, glazed in earth tones that drip and pool.",
+    ("Ada Fenwick-Oto", "Glasgow", "sculpture", "clay",
+     "Glossy, swelling ceramic sculptures made in small numbered runs, glazed in warm earth tones.",
      "Ada Fenwick-Oto makes coil-built vessels in a shared studio on the Clyde. Each run is fired together, so no two pieces glaze quite alike."),
-    ("Juno Abara", "Lagos and London", "cutouts", "riso",
-     "Cut-paper collages, translated into bright risograph editions full of movement.",
+    ("Juno Abara", "Lagos and London", "halftone", "riso",
+     "Risograph editions built from cut-paper shapes, graded halftone screens and overprinted inks.",
      "Juno Abara cuts shapes freehand from painted paper and rearranges them for weeks before fixing a composition. The risograph editions keep the slightly imperfect registration of the originals."),
-    ("Sorrel Quist", "Bergen", "horizon", "dusk",
-     "Layered landscape prints of fjords and long northern evenings.",
-     "Sorrel Quist's landscapes are remembered rather than observed: each print begins as a short written note about a particular evening, then becomes a layered relief print."),
-    ("Halvard Nyman", "Gothenburg", "stripes", "moss",
-     "Stripe paintings and prints that borrow their rhythm from weaving and music.",
-     "Halvard Nyman sets the widths of his stripes from musical scores, so every print could, in theory, be played."),
+    ("Sorrel Quist", "Bergen", "line", "dusk",
+     "Single-line drawings of faces and figures, editioned as screenprints over flat fields of colour.",
+     "Sorrel Quist draws each portrait in one continuous line without lifting the pen, then sets it against simple shapes of colour. The editions are screenprinted in Oslo."),
+    ("Halvard Nyman", "Gothenburg", "text", "moss",
+     "Text-based screenprints: short phrases set in heavy type and bold, flat colour.",
+     "Halvard Nyman collects overheard phrases in a notebook and prints the ones that stay with him, stacked edge to edge in heavy capitals."),
     ("Mira Castellane", "Lisbon", "circles", "riso",
      "Playful grids of overprinted circles, made on a 1990s risograph machine called Bruno.",
      "Mira Castellane runs a small print room and prints all her own editions. Overlap and misregistration are part of the work."),
-    ("Obi Lanthorn", "Bristol", "vessel", "night",
-     "Sculptural objects in black clay with acid-bright glazes.",
+    ("Obi Lanthorn", "Bristol", "sculpture", "night",
+     "Sculptural objects in acid-bright glazes, shown against black.",
      "Obi Lanthorn makes objects that sit between sculpture and tableware, in black stoneware with glazes developed from industrial paint charts."),
-    ("Wren Takahara", "Kyoto and Brighton", "colour_field", "tide",
-     "Quiet, misty colour studies, editioned as pigment prints on handmade paper.",
+    ("Wren Takahara", "Kyoto and Brighton", "gestural", "tide",
+     "Loose, gestural paintings in ink and acrylic, editioned as pigment prints on handmade paper.",
      "Wren Takahara paints in watercolour and ink, then works with a printer to edition the paintings on paper made in a village outside Kyoto."),
 ]
 
@@ -70,7 +70,7 @@ TITLES = [
     "Quiet Harbour", "Small Sun", "Ochre Interval", "Second Light",
 ]
 
-FORMAT_BY_STYLE = {"vessel": "object"}
+FORMAT_BY_STYLE = {"vessel": "object", "sculpture": "sculpture"}
 MEDIUM_BY_STYLE = {
     "colour_field": "Twelve-colour screenprint on Somerset Satin 410gsm",
     "arcs": "Four-colour screenprint on Munken Pure 300gsm",
@@ -79,6 +79,12 @@ MEDIUM_BY_STYLE = {
     "horizon": "Five-block linocut on Japanese kozo paper",
     "stripes": "Screenprint with hand-applied varnish",
     "circles": "Two-colour risograph on Arcoset 170gsm",
+    "aura": "Twelve-colour screenprint with airbrushed gradients on Somerset Satin 410gsm",
+    "gestural": "Archival pigment print on handmade kozo paper",
+    "halftone": "Two-colour risograph on Munken Print Cream 150gsm",
+    "line": "Three-colour screenprint on Colorplan 270gsm",
+    "text": "Three-colour screenprint on Somerset 300gsm",
+    "sculpture": "Glazed stoneware",
 }
 
 INTERVIEWS = [
@@ -175,7 +181,7 @@ class Command(BaseCommand):
             elif i == 1:
                 release_at = now + timedelta(hours=26)
             fmt = FORMAT_BY_STYLE.get(style, rng.choice(["print", "print", "edition"]))
-            if fmt == "object":
+            if fmt in ("object", "sculpture"):
                 edition, price = rng.choice([12, 20, 30]), rng.choice([280, 420, 650, 1200])
                 dims = f"{rng.randint(22, 48)} cm high"
             else:
@@ -197,11 +203,11 @@ class Command(BaseCommand):
                 featured=i in featured_idx, sold_out=sold_out, sold_out_at=sold_out_at, **approved))
             if created or not release.images.exists():
                 release.images.all().delete()
-                orientation = "square" if fmt == "object" and rng.random() < 0.3 else rng.choice(["portrait", "portrait", "landscape", "square"])
+                orientation = "square" if fmt in ("object", "sculpture") and rng.random() < 0.3 else rng.choice(["portrait", "portrait", "landscape", "square"])
                 if i in featured_idx:
                     orientation = rooms.orientation_for(featured_idx.index(i))
                 img, desc = paint(style, palette, orientation, seed=1000 + i)
-                if fmt != "object":
+                if fmt not in ("object", "sculpture"):
                     img = pencil_marks(img, rng, f"{rng.randint(1, edition)}/{edition}")
                     desc += " Pencilled edition number at bottom left and the artist's signature at bottom right."
                 ri = ReleaseImage(release=release, alt_text=desc, order=0)
